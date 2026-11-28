@@ -25,6 +25,15 @@ from src.modulo_c.c1_contagem import (
     analisar_inclusao_exclusao,
 )
 
+from src.modulo_c.c2_recorrencias import (
+    calcular_segmentos_recorrencia,
+    calcular_segmentos_iteracao,
+    calcular_segmentos_equacao_caracteristica,
+    calcular_bifurcacoes_recorrencia,
+    calcular_bifurcacoes_formula_fechada,
+    gerar_tabela_recorrencias,
+)
+
 
 def obter_diretorio_modelos() -> Path:
     """
@@ -245,3 +254,122 @@ def test_c14_inclusao_exclusao_caso_sintetico() -> None:
     assert resultado["cardinalidade_uniao"] == 5
 
     assert resultado["inclusao_exclusao_confirmada"] is True
+
+# ==============================================================================
+# C2.1, C2.2 e C2.3 — Recorrência de Segmentos
+# ==============================================================================
+
+
+@pytest.mark.parametrize(
+    "k, esperado",
+    [
+        (0, 31),
+        (1, 63),
+        (2, 127),
+        (3, 255),
+        (4, 511),
+        (5, 1023),
+    ],
+)
+def test_c2_recorrencia_segmentos(
+    k: int,
+    esperado: int,
+) -> None:
+    """
+    Verifica a recorrência e as soluções obtidas
+    pelos dois métodos matemáticos.
+    """
+
+    assert calcular_segmentos_recorrencia(k) == esperado
+
+    assert calcular_segmentos_iteracao(k) == esperado
+
+    assert (
+        calcular_segmentos_equacao_caracteristica(k)
+        == esperado
+    )
+
+
+# ==============================================================================
+# C2.4 — Recorrência de Bifurcações
+# ==============================================================================
+
+
+@pytest.mark.parametrize(
+    "k, esperado",
+    [
+        (0, 15),
+        (1, 31),
+        (2, 63),
+        (3, 127),
+        (4, 255),
+        (5, 511),
+    ],
+)
+def test_c24_recorrencia_bifurcacoes(
+    k: int,
+    esperado: int,
+) -> None:
+    """
+    Verifica a recorrência e a expressão fechada
+    da quantidade de bifurcações.
+    """
+
+    assert calcular_bifurcacoes_recorrencia(k) == esperado
+
+    assert (
+        calcular_bifurcacoes_formula_fechada(k)
+        == esperado
+    )
+
+    assert esperado == 16 * (2 ** k) - 1
+
+
+# ==============================================================================
+# T6 — Validação com os Seis Modelos VTK
+# ==============================================================================
+
+
+def test_t6_recorrencias_seis_modelos() -> None:
+    """
+    Verifica se as recorrências reproduzem
+    os valores reais dos seis modelos VTK.
+    """
+
+    pasta = obter_diretorio_modelos()
+    modelos = processar_todos_modelos(pasta)
+
+    tabela = gerar_tabela_recorrencias(modelos)
+
+    assert len(tabela) == 6
+
+    for k, linha in enumerate(tabela):
+        assert linha["k"] == k
+        assert linha["terminais_confirmados"] is True
+        assert linha["segmentos_confirmados"] is True
+        assert linha["bifurcacoes_confirmadas"] is True
+        assert linha["todas_confirmadas"] is True
+
+
+# ==============================================================================
+# Validação de Parâmetros Inválidos
+# ==============================================================================
+
+
+@pytest.mark.parametrize(
+    "funcao",
+    [
+        calcular_segmentos_recorrencia,
+        calcular_segmentos_iteracao,
+        calcular_segmentos_equacao_caracteristica,
+        calcular_bifurcacoes_recorrencia,
+        calcular_bifurcacoes_formula_fechada,
+    ],
+)
+def test_c2_indice_negativo(funcao) -> None:
+    """
+    Verifica se índices negativos são rejeitados.
+    """
+
+    with pytest.raises(ValueError):
+        funcao(-1)
