@@ -1,0 +1,3 @@
+modelo,T,quantidade_escolhida,total_combinacoes,formula
+Nterm016,16,2,120,"C(T, 2) = T * (T - 1) / 2"
+Nterm128,128,2,8128,"C(T, 2) = T * (T - 1) / 2"

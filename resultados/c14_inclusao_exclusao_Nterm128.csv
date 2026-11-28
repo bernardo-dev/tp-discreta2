@@ -1,0 +1,2 @@
+modelo,total_segmentos,raio_mediano,comprimento_mediano,cardinalidade_A,cardinalidade_B,cardinalidade_intersecao,cardinalidade_uniao,valor_formula,inclusao_exclusao_confirmada
+Nterm128,255,0.2846929,0.005309841201015337,128,128,42,214,214,True
