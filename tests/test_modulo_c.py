@@ -20,6 +20,9 @@ from src.modulo_a.modulo_a_vtk import (
 from src.modulo_c.c1_contagem import (
     analisar_relacoes_estruturais,
     gerar_tabela_relacoes_estruturais,
+    calcular_combinacoes_terminais,
+    calcular_pares_bifurcacao_terminal,
+    analisar_inclusao_exclusao,
 )
 
 
@@ -104,3 +107,141 @@ def test_c11_detecta_inconsistencia() -> None:
 
     assert resultado["todas_confirmadas"] is False
     assert resultado["relacoes"]["E_igual_V_menos_1"] is False
+
+# ==============================================================================
+# C1.2 — Combinação de Terminais
+# ==============================================================================
+
+
+@pytest.mark.parametrize(
+    "nome_arquivo, esperado",
+    [
+        ("tree3D_Nterm016.vtk", 120),
+        ("tree3D_Nterm128.vtk", 8128),
+    ],
+)
+def test_c12_combinacoes_terminais(
+    nome_arquivo: str,
+    esperado: int,
+) -> None:
+    """
+    Verifica a quantidade de combinações de dois
+    terminais nos modelos solicitados.
+    """
+
+    pasta = obter_diretorio_modelos()
+    modelo = processar_modelo_vtk(pasta / nome_arquivo)
+
+    resultado = calcular_combinacoes_terminais(modelo)
+
+    T = resultado["T"]
+
+    assert resultado["total_combinacoes"] == esperado
+    assert resultado["total_combinacoes"] == T * (T - 1) // 2
+
+# ==============================================================================
+# C1.3 — Princípio Multiplicativo
+# ==============================================================================
+
+
+@pytest.mark.parametrize(
+    "nome_arquivo, esperado",
+    [
+        ("tree3D_Nterm016.vtk", 240),
+        ("tree3D_Nterm128.vtk", 16256),
+    ],
+)
+def test_c13_pares_bifurcacao_terminal(
+    nome_arquivo: str,
+    esperado: int,
+) -> None:
+    """
+    Verifica a quantidade de pares ordenados
+    (bifurcação, terminal).
+    """
+
+    pasta = obter_diretorio_modelos()
+    modelo = processar_modelo_vtk(pasta / nome_arquivo)
+
+    resultado = calcular_pares_bifurcacao_terminal(modelo)
+
+    assert resultado["total_pares"] == esperado
+    assert resultado["total_pares"] == resultado["B"] * resultado["T"]
+
+# ==============================================================================
+# C1.4 — Inclusão-Exclusão Geométrica
+# ==============================================================================
+
+
+def test_t5_inclusao_exclusao_nterm128() -> None:
+    """
+    Verifica o princípio da inclusão-exclusão
+    utilizando os dados reais do Nterm128.
+    """
+
+    pasta = obter_diretorio_modelos()
+    modelo = processar_modelo_vtk(
+        pasta / "tree3D_Nterm128.vtk"
+    )
+
+    resultado = analisar_inclusao_exclusao(modelo)
+
+    A = resultado["conjunto_A"]
+    B = resultado["conjunto_B"]
+
+    universo = {
+        segmento["id"]
+        for segmento in modelo["segmentos"]
+    }
+
+    assert resultado["total_segmentos"] == 255
+
+    assert A.issubset(universo)
+    assert B.issubset(universo)
+
+    assert len(A) >= 128
+    assert len(B) >= 128
+
+    assert resultado["intersecao"] == A.intersection(B)
+    assert resultado["uniao"] == A.union(B)
+
+    assert len(A | B) == len(A) + len(B) - len(A & B)
+
+    assert resultado["inclusao_exclusao_confirmada"] is True
+
+
+def test_c14_inclusao_exclusao_caso_sintetico() -> None:
+    """
+    Verifica a construção dos conjuntos em um
+    exemplo pequeno com resultados conhecidos.
+    """
+
+    modelo = {
+        "codigo_modelo": "Sintetico",
+        "segmentos": [
+            {"id": 0, "raio": 1.0, "comprimento_3d": 4.0},
+            {"id": 1, "raio": 2.0, "comprimento_3d": 3.0},
+            {"id": 2, "raio": 3.0, "comprimento_3d": 1.0},
+            {"id": 3, "raio": 4.0, "comprimento_3d": 2.0},
+            {"id": 4, "raio": 5.0, "comprimento_3d": 5.0},
+        ],
+        "estatisticas": {
+            "raio": {"mediana": 3.0},
+            "comprimento_3d": {"mediana": 3.0},
+        },
+    }
+
+    resultado = analisar_inclusao_exclusao(modelo)
+
+    assert resultado["conjunto_A"] == {2, 3, 4}
+    assert resultado["conjunto_B"] == {0, 1, 4}
+
+    assert resultado["intersecao"] == {4}
+    assert resultado["uniao"] == {0, 1, 2, 3, 4}
+
+    assert resultado["cardinalidade_A"] == 3
+    assert resultado["cardinalidade_B"] == 3
+    assert resultado["cardinalidade_intersecao"] == 1
+    assert resultado["cardinalidade_uniao"] == 5
+
+    assert resultado["inclusao_exclusao_confirmada"] is True
