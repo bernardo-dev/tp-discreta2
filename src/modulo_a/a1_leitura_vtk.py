@@ -1,16 +1,12 @@
-"""
-Módulo A1 — Leitura e Modelagem Discreta dos Arquivos VTK.
-Projeto: CCO Explorer (BCC102 — Matemática Discreta II — UFOP)
-"""
+# Modulo A1 - Leitura e modelagem dos arquivos VTK
+# Feito por Bernado Sant' Anna Costa
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
 
-# ==============================================================================
 # A1. Leitura e Modelagem Discreta dos Arquivos VTK
-# ==============================================================================
 
 # Ordem dos 6 arquivos VTK fornecidos na pasta zip
 ARQUIVOS_MODELOS_VTK: tuple[str, ...] = (
@@ -38,277 +34,189 @@ TABELA_REFERENCIA: dict[str, dict[str, int]] = {
 }
 
 
+# transforma o nome do arquivo vtk em um codigo curto, tipo Nterm016
 def transformar_nome_do_arquivo(nome_arquivo: str) -> str:
-    """
-    Transforma o nome do arquivo VTK em um código curto (ex.: 'Nterm016') para
-    facilitar a identificação e manipulação dos modelos.
-    """
     nome_limpo = Path(nome_arquivo).stem
-    # Remover prefixo 'tree3D_' se presente, mantendo apenas o código curto
+    # Remover prefixo tree3D_ se presente, mantendo apenas o código curto
     if nome_limpo.startswith("tree3D_"):
         return nome_limpo.replace("tree3D_", "", 1)
     return nome_limpo
 
 
+# retorna os valores de referncia que foram fornecidos na tabela 1 do enunciado de acordo com o nome do arquivo
+# retorna em formato de dicionario
 def obter_referencia_modelo(nome_modelo_ou_arquivo: str) -> dict[str, int] | None:
-    """
-    Busca os valores esperados na Tabela 1 de referência a partir do nome do
-    arquivo ('tree3D_Nterm016.vtk') ou do código curto ('Nterm016').
-
-    Retorna um dicionário com os valores esperados ou None se não houver
-    """
-
-    nome_base = Path(nome_modelo_ou_arquivo).name
-    # Verifica se o nome base está na TABELA_REFERENCIA diretamente
-    if nome_base in TABELA_REFERENCIA:
-        return dict(TABELA_REFERENCIA[nome_base])
-    # Se não, tenta transformar o nome base em código curto e verificar novamente
-    codigo = transformar_nome_do_arquivo(nome_base)
+    nome = Path(nome_modelo_ou_arquivo).name
+    # Verifica se o nome base esta na TABELA_REFERENCIA
+    if nome in TABELA_REFERENCIA:
+        return dict(TABELA_REFERENCIA[nome])
+    # Se nao tenta transformar o nome base em codigo curto e verifica de novo
+    codigo = transformar_nome_do_arquivo(nome)
     arquivo = f"tree3D_{codigo}.vtk"
     if arquivo in TABELA_REFERENCIA:
         return dict(TABELA_REFERENCIA[arquivo])
 
     return None
 
-
+# encontra o caminho relativo da pasta que contem os arquivos modelos .vtk
+# independente em qual computador rodar
+# se tiver o diretorio padrao data/dados_modelos3D como foi fornecido no enunciado retorna ele
 def resolver_pasta_modelos(pasta_modelos: str | Path = "dados_modelos3D/") -> Path:
-    """
-    Resolve o caminho relativo da pasta contendo os arquivos .vtk sem precisar
-    de caminho absoluto.
-
-    Se o diretório padrão 'dados_modelos3D/' for informado e os arquivos
-    estiverem em 'data/dados_modelos3D/' (layout padrão), localiza
-    automaticamente a subpasta.
-    """
     caminho = Path(pasta_modelos)
-    # Verifica se o caminho existe e é um diretório válido
+    # se o caminho existe e for um diretorio valido
     if caminho.exists() and caminho.is_dir():
         return caminho
 
-    # Verifica se a pasta alternativa data/ contém o diretório especificado
+    # se a pasta passada data tem o diretorio que foi passado
     alternativa_data = Path("data") / caminho
     if alternativa_data.exists() and alternativa_data.is_dir():
         return alternativa_data
 
-    # Verifica se a pasta alternativa padrão data/dados_modelos3D/ existe
+    # se a pasta padrao data/dados_modelos3D existe
     alternativa_Padrao = Path("data") / "dados_modelos3D"
     if caminho.name == "dados_modelos3D" and alternativa_Padrao.exists():
         return alternativa_Padrao
 
-    # Se nenhuma das opções acima for válida, retorna o caminho original informado
+    # se nenhuma das opcoes for verdadeira entao retorna o caminho original passado
     return caminho
 
-
+# lista os arquivos .vtk que forem encontrados na pasta passada
+# aqui escolhi tentar organizar pela ordem que os arquivos do enunciado aparecem primeiro
+# e depois aparecem os outros arquivos extras se existir algum
 def listar_arquivos_vtk(pasta_modelos: str | Path = "dados_modelos3D/") -> list[Path]:
-    """
-    Lista os arquivos .vtk encontrados na pasta configurada, seguindo a
-    ordem dos 6 modelos (Nterm016 a Nterm512).
-    """
     diretorio = resolver_pasta_modelos(pasta_modelos)
-    # Verifica se o diretório existe e é válido antes de listar os arquivos
+    # Verifica se o diretorio existe e for valido
     if not diretorio.exists() or not diretorio.is_dir():
         return []
 
-    # Lista os arquivos .vtk na ordem dos modelos fornecidos
+    # Lista os arquivos .vtk na ordem dos modelos fornecidos no enunciado
     # e adiciona quaisquer arquivos extras encontrados na pasta
 
     arquivos_ordenados: list[Path] = []
     nomes_adicionados: set[str] = set()
 
-    # Adiciona os arquivos na ordem dos modelos
+    # Adiciona os arquivos na ordem dos modelos que está no enunciado
     for nome in ARQUIVOS_MODELOS_VTK:
         caminho_arquivo = diretorio / nome
         if caminho_arquivo.exists() and caminho_arquivo.is_file():
             arquivos_ordenados.append(caminho_arquivo)
             nomes_adicionados.add(caminho_arquivo.name)
 
-    # Adiciona qualquer arquivo .vtk Restante encontrados na pasta
+    # Adiciona qualquer arquivo .vtk restante encontrados na pasta
     for arquivo_extra in sorted(diretorio.glob("*.vtk")):
         if arquivo_extra.name not in nomes_adicionados:
             arquivos_ordenados.append(arquivo_extra)
 
     return arquivos_ordenados
 
-
+# Requisito A1 - faz a leitura do conteudo de um arquivo .vtk no formato ASCII
+# dataset polydata usando apenas estruturas basicas do Python
 def ler_conteudo_vtk(
     conteudo: str,
     nome_arquivo: str = "modelo.vtk",
 ) -> dict[str, Any]:
-    """
-    Requisito A1: Lê o conteúdo textual de um arquivo VTK no formato
-    ASCII / DATASET POLYDATA de forma robusta a espaços extras, linhas em
-    branco, quebras de linha e cabeçalhos SCALARS / LOOKUP_TABLE em CELL_DATA.
-
-    Extrai:
-    - Conjunto de pontos V indexados de 0 a |V| - 1 com coordenadas (x, y, z).
-    - Conjunto de segmentos E indexados de 0 a |E| - 1 na ordem exata de LINES,
-      armazenando para cada segmento s_i: id (i), extremos orientados (u, v) e
-      raio (r_i).
-    """
-    # Divisão do conteúdo em linhas, ignorando linhas em branco e comentários
-    linhas_brutas = conteudo.splitlines()
-
-    # Inicialização de variáveis de controle e armazenamento
-    formato_ascii = False
-    dataset_polydata = False
-
+    # int | None = None a variavel pode ser do tipo int ou None. Se for None tem o valor padrao de None
     num_pontos_declarado: int | None = None
-    tipo_pontos_declarado: str = ""
     num_linhas_declarado: int | None = None
-    num_inteiros_linhas_declarado: int | None = None
     num_cell_data_declarado: int | None = None
-    nome_atributo_escalar: str = "raio"
 
-    coordenadas_floats: list[float] = []
-    registros_lines: list[tuple[int, int, int]] = []
-    linhas_malformadas: list[str] = []
-    raios_lidos: list[float] = []
+    coordenadas: list[float] = []
+    linhas_lidas: list[tuple[int, int, int]] = []
+    linhas_ruins: list[str] = []
+    raios: list[float] = []
 
-    secao_atual: str = "HEADER"
+    secao = ""
 
-    for linha in linhas_brutas:
-        texto = linha.strip()
-        if not texto or texto.startswith("#"):
+    # Percorre o arquivo linha por linha ignorando linhas vazias e comentarios em #
+    for linha_bruta in conteudo.splitlines():
+        linha = linha_bruta.strip()
+        if not linha or linha.startswith("#"):
             continue
 
-        tokens = texto.split()
-        palavra_chave = tokens[0].upper()
+        # Divide a linha em partes
+        partes = linha.split()
+        chave = partes[0].upper()
 
-        # Identificação de cabeçalhos de seção do VTK
-        if palavra_chave == "ASCII":
-            formato_ascii = True
+        # Identifica em qual secao do arquivo
+        # estamos e armazena o numero de pontos linhas e cell_data declaradosw 
+        if chave == "POINTS":
+            # se tiver um segundo valor na linha tenta converter para int, se nao tiver deixa como None
+            num_pontos_declarado = int(partes[1]) if len(partes) > 1 else None
+            secao = "POINTS"
+        elif chave == "LINES":
+            num_linhas_declarado = int(partes[1]) if len(partes) > 1 else None
+            secao = "LINES"
+        elif chave == "CELL_DATA":
+            num_cell_data_declarado = int(partes[1]) if len(partes) > 1 else None
+            secao = "CELL_DATA"
+        # ignora as linhas que comecam com esses nomes de chave
+        elif chave in ("ASCII", "DATASET", "POINT_DATA", "SCALARS", "LOOKUP_TABLE"):
             continue
 
-        if palavra_chave == "DATASET":
-            if len(tokens) >= 2 and tokens[1].upper() == "POLYDATA":
-                dataset_polydata = True
-            continue
+        # Leitura dos dados numericos de acordo com a secao atual
+        elif secao == "POINTS":
+            # adiciona as coordenadas convertidas para float na lista
+            coordenadas.extend(float(valor) for valor in partes) 
 
-        if palavra_chave == "POINTS":
-            if len(tokens) >= 2:
-                num_pontos_declarado = int(tokens[1])
-            if len(tokens) >= 3:
-                tipo_pontos_declarado = tokens[2]
-            secao_atual = "POINTS"
-            continue
+        elif secao == "LINES":
+            # tenta converter os valores para int, se nao conseguir adiciona a linha na lista de linhas ruins
+            try:
+                # converte os valores pra int e poe na lista
+                valores = [int(valor) for valor in partes]
+                # verifica se a linha tem os 3 valores (qtd_vertices, u, v), se nao adiciona a linha na lista de linhas ruins
+                if len(valores) == 3:
+                    linhas_lidas.append((valores[0], valores[1], valores[2]))
+                else:
+                    linhas_ruins.append(linha)
+            except ValueError:
+                linhas_ruins.append(linha)
 
-        if palavra_chave == "LINES":
-            if len(tokens) >= 2:
-                num_linhas_declarado = int(tokens[1])
-            if len(tokens) >= 3:
-                num_inteiros_linhas_declarado = int(tokens[2])
-            secao_atual = "LINES"
-            continue
+        elif secao == "CELL_DATA":
+            raios.extend(float(valor) for valor in partes)
 
-        if palavra_chave == "CELL_DATA":
-            if len(tokens) >= 2:
-                num_cell_data_declarado = int(tokens[1])
-            secao_atual = "CELL_DATA"
-            continue
-
-        if palavra_chave == "POINT_DATA":
-            secao_atual = "POINT_DATA"
-            continue
-
-        # Processamento dos dados internos de cada seção
-        if secao_atual == "POINTS":
-            for tok in tokens:
-                coordenadas_floats.append(float(tok))
-
-        elif secao_atual == "LINES":
-            # Cada registro na coleção tem o formato: 2 u v
-            if len(tokens) == 3:
-                try:
-                    qtd_vertices = int(tokens[0])
-                    u = int(tokens[1])
-                    v = int(tokens[2])
-                    registros_lines.append((qtd_vertices, u, v))
-                except ValueError:
-                    linhas_malformadas.append(texto)
-            else:
-                # Suporte caso haja múltiplos registros ou formato inesperado
-                try:
-                    inteiros_linha = [int(tok) for tok in tokens]
-                    if len(inteiros_linha) >= 3 and inteiros_linha[0] == 2:
-                        registros_lines.append(
-                            (inteiros_linha[0], inteiros_linha[1], inteiros_linha[2])
-                        )
-                    else:
-                        linhas_malformadas.append(texto)
-                except ValueError:
-                    linhas_malformadas.append(texto)
-
-        elif secao_atual == "CELL_DATA":
-            # Ignora subcabeçalhos SCALARS e LOOKUP_TABLE (case-insensitive)
-            if palavra_chave == "SCALARS":
-                if len(tokens) >= 2:
-                    nome_atributo_escalar = tokens[1]
-                continue
-            if palavra_chave == "LOOKUP_TABLE":
-                continue
-
-            for tok in tokens:
-                raios_lidos.append(float(tok))
-
-    # Construção do conjunto/lista de pontos V indexados de 0 a |V| - 1
+    # Monta a lista de pontos V agrupando as coordenadas de 3 em 3 x, y, z
+    # cada ponto e representado por um dicionario
+    # cada ponto tem um id, coordenadas x, y, z e uma tupla com as coordenadas
     pontos: list[dict[str, Any]] = []
-    total_triplas = len(coordenadas_floats) // 3
-    sobra_floats_pontos = len(coordenadas_floats) % 3
+    # percorre a lista de coordenadas de 3 em 3 para criar os pontos
+    for i in range(len(coordenadas) // 3):
+        x, y, z = coordenadas[i * 3 : i * 3 + 3]
+        pontos.append({"id": i, "x": x, "y": y, "z": z, "coord": (x, y, z)})
 
-    for idx_ponto in range(total_triplas):
-        base = idx_ponto * 3
-        x = coordenadas_floats[base]
-        y = coordenadas_floats[base + 1]
-        z = coordenadas_floats[base + 2]
-        pontos.append(
-            {
-                "id": idx_ponto,
-                "x": x,
-                "y": y,
-                "z": z,
-                "coord": (x, y, z),
-            }
-        )
-
-    # Construção do conjunto/lista de segmentos E indexados de 0 a |E| - 1
+    # Monta a lista de segmentos E associando cada linha (u, v) ao seu respectivo raio
     segmentos: list[dict[str, Any]] = []
-    for idx_seg, (qtd_vertices, u, v) in enumerate(registros_lines):
-        raio_seg: float | None = (
-            raios_lidos[idx_seg] if idx_seg < len(raios_lidos) else None
-        )
+    for i, (qtd_vertices, u, v) in enumerate(linhas_lidas):
+        raio = raios[i] if i < len(raios) else None
         segmentos.append(
             {
-                "id": idx_seg,
+                "id": i,
                 "u": u,
                 "v": v,
                 "extremos": (u, v),
                 "qtd_vertices_registro": qtd_vertices,
-                "raio": raio_seg,
+                "raio": raio,
             }
         )
 
+    # retorna um dicionario com todas as informacoes lidas do arquivo vtk
     return {
         "arquivo": Path(nome_arquivo).name,
         "codigo_modelo": transformar_nome_do_arquivo(nome_arquivo),
         "cabecalho": {
-            "formato_ascii": formato_ascii,
-            "dataset_polydata": dataset_polydata,
             "num_pontos_declarado": num_pontos_declarado,
-            "tipo_pontos_declarado": tipo_pontos_declarado,
             "num_linhas_declarado": num_linhas_declarado,
-            "num_inteiros_linhas_declarado": num_inteiros_linhas_declarado,
             "num_cell_data_declarado": num_cell_data_declarado,
-            "nome_atributo_escalar": nome_atributo_escalar,
-            "sobra_floats_pontos": sobra_floats_pontos,
-            "linhas_malformadas": linhas_malformadas,
-            "total_raios_lidos": len(raios_lidos),
+            "sobra_floats_pontos": len(coordenadas) % 3,
+            "linhas_malformadas": linhas_ruins,
         },
         "pontos": pontos,
         "segmentos": segmentos,
-        "raios": raios_lidos,
+        "raios": raios,
     }
 
 
+# Requisito A1 - faz a leitura de um arquivo .vtk no formato ASCII
+# a partir do seu caminho relativo no disco e retorna um dicionario
 def ler_arquivo_vtk(caminho_arquivo: str | Path) -> dict[str, Any]:
     """
     Requisito A1: Lê um arquivo .vtk a partir do seu caminho relativo no disco.
