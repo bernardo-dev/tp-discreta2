@@ -1,0 +1,7 @@
+k,modelo,Nterm,T,B,V,E,e_recorrencia,e_iteracao,e_caracteristica,B_recorrencia,B_formula_fechada,terminais_confirmados,segmentos_confirmados,bifurcacoes_confirmadas,todas_confirmadas
+0,Nterm016,16,16,15,32,31,31,31,31,15,15,True,True,True,True
+1,Nterm032,32,32,31,64,63,63,63,63,31,31,True,True,True,True
+2,Nterm064,64,64,63,128,127,127,127,127,63,63,True,True,True,True
+3,Nterm128,128,128,127,256,255,255,255,255,127,127,True,True,True,True
+4,Nterm256,256,256,255,512,511,511,511,511,255,255,True,True,True,True
+5,Nterm512,512,512,511,1024,1023,1023,1023,1023,511,511,True,True,True,True

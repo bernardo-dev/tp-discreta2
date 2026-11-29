@@ -1,0 +1,3 @@
+modelo,B,T,total_pares,formula
+Nterm016,15,16,240,B * T
+Nterm128,127,128,16256,B * T
