@@ -1,0 +1,13 @@
+modelo,relacao,reflexiva,simetrica,antissimetrica,transitiva
+Nterm016,R,False,False,True,False
+Nterm016,R_inversa,False,False,True,False
+Nterm032,R,False,False,True,False
+Nterm032,R_inversa,False,False,True,False
+Nterm064,R,False,False,True,False
+Nterm064,R_inversa,False,False,True,False
+Nterm128,R,False,False,True,False
+Nterm128,R_inversa,False,False,True,False
+Nterm256,R,False,False,True,False
+Nterm256,R_inversa,False,False,True,False
+Nterm512,R,False,False,True,False
+Nterm512,R_inversa,False,False,True,False
