@@ -1,33 +1,23 @@
-"""
-Módulo B0.2 — Validação Matemática da Partição.
-Projeto: CCO Explorer (BCC102 — Matemática Discreta II — UFOP)
-"""
+# Modulo B0.2 - Validacao Matematica da Particao
+# Feito por Bernardo Sant' Anna Costa
 
 from __future__ import annotations
 
 from typing import Any
 
-# ==============================================================================
-# B0.2. Validação Matemática da Partição
-# ==============================================================================
+# B0.2 - Validacao Matematica da Particao
 
 
+# Requisito B0.2 - verifica nos dados reais se as classes C_0, ..., C_{m-1} formam uma particao valida de E:
+# 1. classes nao-vazias (quando |E| >= m): C_j != vazio para todo j
+# 2. disjuncao dois a dois: C_j intersecao C_k == vazio para todo j != k (usando set)
+# 3. uniao completa sem perdas nem duplicatas: soma |C_j| == |E| e uniao == {0, ..., |E| - 1}
+# retorna um dicionario com os booleanos e mensagens explicativas de cada etapa
 def validar_particao_modular(
     agrupamento: dict[str, Any],
     total_segmentos_esperado: int | None = None,
 ) -> dict[str, Any]:
-    """
-    Requisito B0.2: Verifica programaticamente nos dados reais que as classes
-    C_0, C_1, ..., C_{m-1} constituem uma partição matemática válida do conjunto
-    de segmentos E = {0, 1, ..., |E| - 1}:
-    1. Classes não-vazias (quando |E| >= m): C_j != ∅ para todo j;
-    2. Disjunção dois a dois: C_j ∩ C_k = ∅ para todo par j != k (usando `set`);
-    3. União completa sem perdas nem duplicatas:
-       - Soma das cardinalidades: sum_{j=0}^{m-1} |C_j| == |E|;
-       - Igualdade conjuntista: U_{j=0}^{m-1} C_j == {0, 1, ..., |E| - 1}.
-
-    Retorna um relatório booleano e explicativo com o resultado de cada etapa.
-    """
+    # pega o modulo m, o total esperado de segmentos e as listas de IDs de cada classe
     m = int(agrupamento["modulo_m"])
     total_segmentos = (
         int(total_segmentos_esperado)
@@ -36,7 +26,7 @@ def validar_particao_modular(
     )
     classes_ids: dict[int, list[int]] = agrupamento["classes_ids"]
 
-    # Construção explícita dos conjuntos C_j e verificação de duplicatas internas
+    # transforma cada classe em conjunto (set) e confere se existe algum ID repetido dentro dela
     conjuntos: dict[int, set[int]] = {}
     sem_duplicatas_internas = True
     classes_com_duplicata: list[str] = []
@@ -49,7 +39,7 @@ def validar_particao_modular(
             sem_duplicatas_internas = False
             classes_com_duplicata.append(f"C_{j}")
 
-    # 1. Verificação de não-vacuidade (para |E| >= m, toda classe deve ser não-vazia)
+    # 1. verifica se todas as classes tem pelo menos um elemento (quando |E| >= m)
     classes_vazias: list[str] = [
         f"C_{j}" for j in range(m) if len(conjuntos[j]) == 0
     ]
@@ -57,7 +47,7 @@ def validar_particao_modular(
         len(classes_vazias) == 0 if total_segmentos >= m else True
     )
 
-    # 2. Verificação de disjunção par a par: C_j ∩ C_k = ∅ para todo j < k
+    # 2. verifica disjuncao par a par: C_j intersecao C_k == vazio para todo j < k
     pares_verificados: list[dict[str, Any]] = []
     conflitos_disjuncao: list[dict[str, Any]] = []
 
@@ -80,13 +70,14 @@ def validar_particao_modular(
 
     disjuntas_dois_a_dois = len(conflitos_disjuncao) == 0
 
-    # 3. Verificação da soma das cardinalidades e da união conjuntista
+    # 3. verifica se a soma dos tamanhos bate com |E| e se a uniao cobre exatamente {0..|E|-1}
     soma_cardinalidades = 0
     uniao_conjuntos: set[int] = set()
     for j in range(m):
         soma_cardinalidades += len(classes_ids.get(j, []))
         uniao_conjuntos = uniao_conjuntos.union(conjuntos[j])
 
+    # compara a uniao obtida com o conjunto universo esperado de IDs
     universo_esperado: set[int] = set(range(total_segmentos))
     elementos_faltantes = sorted(universo_esperado.difference(uniao_conjuntos))
     elementos_excedentes = sorted(uniao_conjuntos.difference(universo_esperado))
@@ -97,6 +88,7 @@ def validar_particao_modular(
         and len(uniao_conjuntos) == total_segmentos
     )
 
+    # a particao so e valida se passar em todas as condicoes acima
     particao_valida = (
         classes_nao_vazias
         and sem_duplicatas_internas
@@ -105,6 +97,7 @@ def validar_particao_modular(
         and uniao_cobre_universo
     )
 
+    # monta as mensagens de resumo para exibir no terminal e na interface
     mensagens: list[str] = []
     if disjuntas_dois_a_dois:
         mensagens.append(
@@ -134,6 +127,7 @@ def validar_particao_modular(
     else:
         mensagens.append(f"Atenção: classes vazias detectadas: {classes_vazias}.")
 
+    # retorna o relatorio completo da validacao da particao
     return {
         "particao_valida": particao_valida,
         "status": "OK" if particao_valida else "INCONSISTENTE",

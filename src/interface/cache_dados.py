@@ -14,7 +14,10 @@ from src.modulo_a.modulo_a_vtk import (
     processar_conteudo_vtk,
     processar_modelo_vtk,
 )
-from src.modulo_b.modulo_b_numeros import processar_parte_b0_segmentos
+from src.modulo_b.modulo_b_numeros import (
+    processar_parte_b0_segmentos,
+    processar_parte_b1_modelos,
+)
 
 
 @st.cache_data(show_spinner=False)
@@ -55,3 +58,11 @@ def processar_b0_em_cache(
         nome_arquivo=nome_arquivo,
         codigo_modelo=codigo_modelo,
     )
+
+
+@st.cache_data(show_spinner=False)
+def processar_b1_em_cache(
+    pasta_modelos: str = "dados_modelos3D/",
+) -> dict[str, Any]:
+    """Executa e armazena em cache o processamento completo da Parte B1 (Trilha 1)."""
+    return processar_parte_b1_modelos(pasta_modelos=pasta_modelos)

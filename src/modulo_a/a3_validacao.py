@@ -1,29 +1,21 @@
-"""
-Módulo A3 — Validação da Representação e Consistência dos Dados.
-Projeto: CCO Explorer (BCC102 — Matemática Discreta II — UFOP)
-"""
+# Modulo A3 - Validacao da Representacao e Consistencia dos Dados VTK
+# Feito por Bernardo Sant' Anna Costa
 
 from __future__ import annotations
 
 import math
 from typing import Any
 
-# ==============================================================================
-# A3. Validação da Representação e Consistência dos Dados
-# ==============================================================================
+# A3 - Validacao da Representacao e Consistencia dos Dados
 
 
+# Requisito A3 - verifica a consistencia estrutural e numerica do arquivo VTK:
+# 1. se os totais de pontos e segmentos lidos batem com os declarados no cabecalho
+# 2. se todos os identificadores u e v citados em LINES existem em POINTS
+# 3. se existe exatamente um valor de raio valido para cada segmento lido
+# retorna um dicionario com valido (bool) e a lista de inconsistencias encontradas
 def validar_dados_vtk(dados_vtk: dict[str, Any]) -> dict[str, Any]:
-    """
-    Requisito A3: Verifica a consistência estrutural e numérica do arquivo VTK:
-    1. Se todos os identificadores u e v citados em LINES existem em POINTS.
-    2. Se existe exatamente um valor de raio válido para cada segmento lido.
-    3. Se a quantidade de pontos e de segmentos lidos coincide com os totais
-       declarados no cabeçalho do arquivo VTK.
-
-    Retorna um dicionário estruturado com `valido: bool` e a lista de
-    mensagens/inconsistências encontradas.
-    """
+    # extrai cabecalho, pontos, segmentos e raios do dicionario lido em A1
     cabecalho = dados_vtk.get("cabecalho", {})
     pontos: list[dict[str, Any]] = dados_vtk.get("pontos", [])
     segmentos: list[dict[str, Any]] = dados_vtk.get("segmentos", [])
@@ -31,17 +23,19 @@ def validar_dados_vtk(dados_vtk: dict[str, Any]) -> dict[str, Any]:
 
     inconsistencias: list[str] = []
 
+    # guarda quantos itens realmente foram lidos no arquivo
     num_pontos_lidos = len(pontos)
     num_segmentos_lidos = len(segmentos)
     num_raios_lidos = len(raios)
 
+    # pega os totais que foram declarados no cabecalho do VTK
     num_pontos_decl = cabecalho.get("num_pontos_declarado")
     num_linhas_decl = cabecalho.get("num_linhas_declarado")
     num_cell_data_decl = cabecalho.get("num_cell_data_declarado")
     sobra_floats = cabecalho.get("sobra_floats_pontos", 0)
     linhas_malformadas = cabecalho.get("linhas_malformadas", [])
 
-    # 1. Verificação dos totais declarados no cabeçalho VTK
+    # 1. verificacao dos totais declarados no cabecalho VTK (POINTS e LINES)
     contagem_pontos_ok = (
         num_pontos_decl is not None
         and num_pontos_lidos == num_pontos_decl
@@ -60,6 +54,7 @@ def validar_dados_vtk(dados_vtk: dict[str, Any]) -> dict[str, Any]:
             f"Coordenadas incompletas em POINTS: sobraram {sobra_floats} valores float."
         )
 
+    # verifica se a quantidade de segmentos bate com o cabecalho LINES e se nao houve linha malformada
     contagem_segmentos_ok = (
         num_linhas_decl is not None
         and num_segmentos_lidos == num_linhas_decl
@@ -78,12 +73,13 @@ def validar_dados_vtk(dados_vtk: dict[str, Any]) -> dict[str, Any]:
             f"Encontradas {len(linhas_malformadas)} linhas malformadas na seção LINES."
         )
 
-    # 2. Verificação de existência dos identificadores u e v em POINTS
+    # 2. verificacao de existencia dos identificadores u e v em POINTS
     ids_pontos_validos: set[int] = {int(p["id"]) for p in pontos}
     extremos_inexistentes: list[tuple[int, int, int]] = []
     registros_nao_binarios: list[int] = []
     auto_lacos: list[int] = []
 
+    # percorre cada segmento conferindo se o formato e '2 u v', se u e v existem e se u != v
     for seg in segmentos:
         seg_id = int(seg["id"])
         u = int(seg["u"])
@@ -118,7 +114,7 @@ def validar_dados_vtk(dados_vtk: dict[str, Any]) -> dict[str, Any]:
             f"{auto_lacos[:5]}."
         )
 
-    # 3. Verificação da correspondência 1-para-1 de raio por segmento
+    # 3. verificacao se existe apenas um valor de raio por segmento e se todos sao positivos
     raios_invalidos: list[int] = []
     for seg in segmentos:
         r = seg.get("raio")
@@ -145,6 +141,7 @@ def validar_dados_vtk(dados_vtk: dict[str, Any]) -> dict[str, Any]:
             f"Segmentos com valor de raio ausente ou não positivo: {raios_invalidos[:5]}."
         )
 
+    # so considera o arquivo valido se nao houve nenhuma inconsistencia
     valido = len(inconsistencias) == 0
     mensagens = (
         [
@@ -155,6 +152,7 @@ def validar_dados_vtk(dados_vtk: dict[str, Any]) -> dict[str, Any]:
         else list(inconsistencias)
     )
 
+    # retorna o relatorio completo da validacao em formato de dicionario
     return {
         "valido": valido,
         "status": "OK" if valido else "INCONSISTENTE",

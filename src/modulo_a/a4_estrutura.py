@@ -1,46 +1,38 @@
-"""
-Módulo A4 — Identificação Estrutural dos Pontos e Comparação com a Tabela 1.
-Projeto: CCO Explorer (BCC102 — Matemática Discreta II — UFOP)
-"""
+# Modulo A4 - Identificacao Estrutural dos Pontos e Comparacao com a Tabela 1
+# Feito por Bernardo Sant' Anna Costa
 
 from __future__ import annotations
 
 from typing import Any
 
+# tenta importar como pacote relativo; se rodar o arquivo direto, importa local
 try:
     from .a1_leitura_vtk import obter_referencia_modelo
 except ImportError:
     from a1_leitura_vtk import obter_referencia_modelo
 
-# ==============================================================================
-# A4. Identificação Estrutural dos Pontos e Comparação com a Tabela 1
-# ==============================================================================
+# A4 - identificacao estrutural dos pontos e comparacao com a tabela 1 de referencia do enunciado
 
-
+# Requisito A4 - usa apenas lacos e contadores simples para calcular o grau de entrada (in_degree)
+# e o grau de saida (out_degree) de cada ponto v em V, classificando cada um em:
+# - Ponto de entrada: in_degree == 0 e out_degree == 1 (verifica se e o id 0)
+# - Bifurcacoes (B): pontos internos com out_degree == 2 e in_degree == 1 (para nao confundir com a entrada)
+# - Terminais (T): pontos com out_degree == 0 e in_degree == 1
+# - Pontos com graus inesperados, se tiver algum
 def identificar_estrutura_pontos(
     pontos: list[dict[str, Any]],
     segmentos: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """
-    Requisito A4: Usando apenas laços e contadores simples, calcula o grau de
-    entrada (in_degree) e o grau de saída (out_degree) de cada ponto v in V.
-
-    Identifica e verifica nos dados reais (sem apenas assumir):
-    - Ponto de entrada: in_degree == 0 e out_degree == 1 (verifica se é o ID 0).
-    - Bifurcações (B): pontos internos com out_degree == 2 (e in_degree == 1),
-      garantindo que o ponto de entrada não seja confundido com bifurcação.
-    - Terminais (T): pontos com out_degree == 0 (e in_degree == 1).
-    - Pontos com graus inesperados, caso existam.
-    """
     in_degree: dict[int, int] = {}
     out_degree: dict[int, int] = {}
 
+    # cria um dicionario, sendo int o ID do ponto e int o grau de entrada e saida
     for p in pontos:
         pid = int(p["id"])
         in_degree[pid] = 0
         out_degree[pid] = 0
 
-    # Contagem de conexões de entrada e de saída por laço simples sobre E
+    # contagem de conexoes de entrada e saida
     for seg in segmentos:
         u = int(seg["u"])
         v = int(seg["v"])
@@ -54,12 +46,14 @@ def identificar_estrutura_pontos(
     terminais: list[int] = []
     pontos_grau_inesperado: list[dict[str, int]] = []
 
+    # identifica o tipo de cada ponto com base no grau de entrada e saida
     for p in pontos:
         pid = int(p["id"])
         g_in = in_degree[pid]
         g_out = out_degree[pid]
         g_total = g_in + g_out
 
+        # salva os graus no dicionario do proprio ponto
         p["in_degree"] = g_in
         p["out_degree"] = g_out
         p["grau_total"] = g_total
@@ -84,13 +78,16 @@ def identificar_estrutura_pontos(
             )
             p["tipo"] = "Inesperado"
 
+    # identifica o ponto de entrada (se tiver apenas um ponto de entrada, e se for o id 0)
     ponto_entrada_id: int | None = (
         pontos_entrada[0] if len(pontos_entrada) == 1 else None
     )
+    # se o ponto de entrada for o id 0, confirma que o ponto de entrada e o id 0
     confirmado_id_zero: bool = (
         len(pontos_entrada) == 1 and pontos_entrada[0] == 0
     )
 
+    # retorna o resumo estrutural dos pontos e graus em formato de dicionario
     return {
         "num_pontos_V": len(pontos),
         "num_segmentos_E": len(segmentos),
@@ -107,14 +104,13 @@ def identificar_estrutura_pontos(
     }
 
 
+# Requisito A4 - compara |V|, |E|, T, B e o ponto de entrada obtidos da estrutura do modelo
+# com os valores da tabela 1 de referencia do enunciado
 def comparar_com_tabela_referencia(
     nome_arquivo: str,
     estrutura: dict[str, Any],
 ) -> dict[str, Any]:
-    """
-    Requisito A4: Compara |V|, |E|, T, B e o ponto de entrada obtidos a partir
-    dos dados reais com a Tabela 1 de referência do TP.
-    """
+    # busca os valores esperados na tabela 1 pelo nome do arquivo
     ref = obter_referencia_modelo(nome_arquivo)
 
     v_obtido = int(estrutura["num_pontos_V"])
@@ -124,6 +120,7 @@ def comparar_com_tabela_referencia(
     entrada_id = estrutura["ponto_entrada_id"]
     sem_grau_inesperado = len(estrutura["pontos_grau_inesperado"]) == 0
 
+    # se o arquivo nao estiver na tabela 1 (ex: um modelo avulso), retorna sem referencia
     if ref is None:
         return {
             "possui_referencia": False,
@@ -141,6 +138,7 @@ def comparar_com_tabela_referencia(
             "diferencas": ["Modelo avulso fora da Tabela 1 de referência."],
         }
 
+    # compara cada valor obtido com o valor esperado e registra qualquer diferenca
     diferencas: list[str] = []
     if v_obtido != ref["V"]:
         diferencas.append(f"|V| obtido ({v_obtido}) != esperado ({ref['V']})")
@@ -157,6 +155,7 @@ def comparar_com_tabela_referencia(
             f"Existem {len(estrutura['pontos_grau_inesperado'])} pontos com graus inesperados"
         )
 
+    # retorna os valores esperados, os obtidos e se bateu exatamente com a tabela 1
     return {
         "possui_referencia": True,
         "coincide_tabela_1": len(diferencas) == 0,

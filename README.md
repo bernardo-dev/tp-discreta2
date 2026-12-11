@@ -20,6 +20,15 @@ dos VTK.
 - `src/modulo_a/`: núcleo do Módulo A (leitura VTK, geometria 3D, validação e
   identificação estrutural).
 - `src/modulo_a/modulo_a_vtk.py`: interface de linha de comando do Módulo A.
+- `src/modulo_b/`: núcleo do Módulo B — Teoria dos Números (Parte B0: classes
+  de resíduos mod 7, validação da partição, Casa dos Pombos e consulta; Parte B1,
+  **Trilha 1 escolhida**: Algoritmo de Euclides e Teorema Chinês do Resto).
+- `src/modulo_b/modulo_b_numeros.py`: interface de linha de comando do Módulo B
+  (Partes B0 e B1 — Trilha 1).
+- `src/modulo_c/`: núcleo do Módulo C (técnicas de contagem, inclusão–exclusão e
+  recorrências).
+- `src/modulo_d/`: núcleo do Módulo D (relação pai–filho, matriz de adjacência,
+  propriedades, função pai, fecho transitivo, ordem parcial e equivalência modular).
 - `src/interface/`: módulos e abas da interface gráfica divididos por módulo
   (`modulo_a/`, `modulo_b/`, `modulo_c/`, `modulo_d/` e `modulo_e/`).
 - `app.py`: ponto de entrada principal da interface gráfica interativa com
@@ -28,6 +37,20 @@ dos VTK.
 - `resultados/`: arquivos CSV gerados pelo programa.
 - `tests/`: testes automatizados com pytest.
 - `requirements.txt`: dependências Python do projeto.
+
+## Trilha Eletiva B1 Escolhida
+
+Conforme exigido na Seção 5.2 e na Seção 9 do enunciado, este projeto adota a
+**Trilha 1 — Algoritmo de Euclides e Teorema Chinês do Resto (recomendada)**:
+
+- Verificação de $\operatorname{mdc}(4, 5) = 1$ pelo Algoritmo de Euclides (e
+  Identidade de Bézout pelo Algoritmo Estendido);
+- Resolução do sistema simultâneo $i \equiv 1 \pmod 4$ e $i \equiv 2 \pmod 5$
+  pelo Teorema Chinês do Resto, obtendo a classe equivalente $i \equiv 17 \pmod{20}$;
+- Seleção cruzada direta pelas duas congruências e pela congruência equivalente
+  sobre `tree3D_Nterm128.vtk` (12 segmentos) e `tree3D_Nterm512.vtk` (51 segmentos),
+  informando quantidade, comprimento 3D médio, raio médio e a discussão crítica
+  sobre os limites computacionais dos identificadores.
 
 ## Requisitos
 
@@ -73,15 +96,25 @@ python src\modulo_a\modulo_a_vtk.py --entrada data\dados_modelos3D --modelo tree
 python3 src/modulo_a/modulo_a_vtk.py --entrada data/dados_modelos3D --modelo tree3D_Nterm128.vtk --saida resultados
 ```
 
-Para consultar todas as opções:
+Para consultar todas as opções do Módulo A:
 
 ```powershell
 python src\modulo_a\modulo_a_vtk.py --help
 ```
 
-Os parâmetros `--entrada`, `--modelo` e `--saida` usam caminhos relativos ao
-diretório atual. Assim, o programa não depende de caminhos absolutos específicos
-do computador.
+Para executar o **Módulo B (Parte B0 + Parte B1 — Trilha 1 TCR)** pela linha de comando:
+
+```powershell
+python src\modulo_b\modulo_b_numeros.py --entrada data\dados_modelos3D --modelo tree3D_Nterm128.vtk --trilha crt --saida resultados
+```
+
+```bash
+python3 src/modulo_b/modulo_b_numeros.py --entrada data/dados_modelos3D --modelo tree3D_Nterm128.vtk --trilha crt --saida resultados
+```
+
+Os parâmetros `--entrada`, `--modelo`, `--trilha` e `--saida` usam caminhos
+relativos ao diretório atual. Assim, o programa não depende de caminhos
+absolutos específicos do computador.
 
 ## Executar os testes pela linha de comando
 
@@ -177,11 +210,14 @@ deactivate
 
 ## Resultados gerados
 
-Os resultados tabulares ficam em `resultados/`. O programa gera:
+Os resultados tabulares ficam em `resultados/`. O programa gera, entre outros:
 
-- `tabela_consolidada_6_modelos.csv`: resumo dos seis modelos;
-- `segmentos_Nterm016.csv` ou arquivo equivalente: atributos dos segmentos do
-  modelo selecionado.
+- `tabela_consolidada_6_modelos.csv`: resumo estrutural dos seis modelos (Módulo A);
+- `segmentos_Nterm016.csv` / `segmentos_Nterm128.csv`: atributos 3D dos segmentos (Módulo A);
+- `b0_classes_mod7_Nterm128.csv`: tabela das classes de congruência módulo 7 (Módulo B0);
+- `b1_trilha1_tcr_resumo.csv`: resumo comparativo da Trilha 1 (Euclides e TCR) em `Nterm128` e `Nterm512` com quantidade selecionada, comprimento 3D médio e raio médio (Módulo B1);
+- `b1_trilha1_segmentos_Nterm128.csv` e `b1_trilha1_segmentos_Nterm512.csv`: lista detalhada dos segmentos selecionados na classe $i \equiv 17 \pmod{20}$ com verificação das congruências e medidas geométricas (Módulo B1);
+- `c11_*.csv` a `c2_recorrencias.csv` e `d1_*.csv` a `d6_*.csv`: resultados dos Módulos C e D.
 
 Os valores exibidos são calculados a partir dos VTK nas unidades originais dos
 arquivos. Os raios não são convertidos para metros ou milímetros, pois o

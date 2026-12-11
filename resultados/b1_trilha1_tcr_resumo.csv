@@ -1,0 +1,3 @@
+arquivo,codigo_modelo,total_segmentos_E,mdc_m1_m2,congruencia_equivalente,selecionados_duas_congruencias,selecionados_tcr,resultados_coincidem,percentual_selecionado,comprimento_3d_medio,raio_medio,comprimento_3d_medio_global,raio_medio_global,exemplos_ids
+tree3D_Nterm128.vtk,Nterm128,255,1,i ≡ 17 (mod 20),12,12,True,4.7059,0.0053267,0.3588772,0.0054043,0.3533890,17 37 57 77 97
+tree3D_Nterm512.vtk,Nterm512,1023,1,i ≡ 17 (mod 20),51,51,True,4.9853,0.0033259,0.2423017,0.0030967,0.2415209,17 37 57 77 97

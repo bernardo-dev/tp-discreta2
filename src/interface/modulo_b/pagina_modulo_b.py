@@ -65,7 +65,7 @@ def renderizar_pagina_modulo_b() -> None:
         )
 
     with aba_b1:
-        renderizar_aba_b1()
+        renderizar_aba_b1(pasta_modelos=opcoes_lateral["pasta_informada"])
 
 
 if __name__ == "__main__":

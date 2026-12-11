@@ -1,38 +1,28 @@
-"""
-Módulo B0.1 — Agrupamento por Aritmética Modular e Estatísticas por Classe.
-Projeto: CCO Explorer (BCC102 — Matemática Discreta II — UFOP)
-
-Nota sobre o operador `%` em Python e o Algoritmo da Divisão Euclidiana:
-    Para qualquer dividendo inteiro `a` e divisor inteiro positivo `b > 0`, o
-    Algoritmo da Divisão Euclidiana garante a existência e unicidade de inteiros
-    `q` (quociente) e `r` (resto) tais que:
-        a = b * q + r,   com  0 <= r < |b|.
-    Em Python, o operador `%` (`a % b`) implementa exatamente o resto euclidiano
-    não-negativo `r in {0, 1, ..., b - 1}` quando `b > 0` (pois `q = a // b` usa
-    divisão piso). Assim, para `b = m = 7`, todo identificador `i in {0, ..., |E|-1}`
-    possui um único representante de resto `j = i % 7` em `{0, 1, 2, 3, 4, 5, 6}`,
-    o que garante matematicamente que as classes de congruência módulo 7 formam
-    uma partição bem definida do conjunto de segmentos E.
-"""
+# Modulo B0.1 - Agrupamento por Aritmetica Modular e Estatisticas por Classe
+# Feito por Bernardo Sant' Anna Costa
+#
+# Nota sobre o operador % em Python e o Algoritmo da Divisao Euclidiana:
+# para qualquer dividendo inteiro a e divisor positivo b > 0, o Algoritmo da
+# Divisao Euclidiana garante inteiros unicos q (quociente) e r (resto) com
+# a = b * q + r e 0 <= r < b.
+# Em Python, o operador % retorna exatamente esse resto nao-negativo entre 0 e b - 1.
+# Assim, para m = 7, cada segmento i tem um unico resto j = i % 7 em {0, 1, 2, 3, 4, 5, 6},
+# garantindo que as classes de congruencia formam uma particao bem definida de E.
 
 from __future__ import annotations
 
 from typing import Any
 
-# ==============================================================================
-# B0.1. Agrupamento por Aritmética Modular e Estatísticas por Classe
-# ==============================================================================
+# B0.1 - Agrupamento por Aritmetica Modular e Estatisticas por Classe
 
 
+# calcula o comprimento 3D medio e o raio medio dos segmentos de uma classe C_j
+# usa apenas lacos simples e mantem as unidades originais do arquivo VTK
 def calcular_medias_geometricas_classe(
     segmentos_classe: list[dict[str, Any]],
 ) -> dict[str, float]:
-    """
-    Calcula explicitamente (por laços elementares, sem bibliotecas externas)
-    o comprimento euclidiano 3D médio e o raio médio dos segmentos pertencentes
-    a uma classe de resíduo C_j, mantendo as unidades originais do arquivo VTK.
-    """
     qtd = len(segmentos_classe)
+    # se a classe estiver vazia retorna somas e medias zeradas
     if qtd == 0:
         return {
             "comprimento_3d_soma": 0.0,
@@ -46,6 +36,7 @@ def calcular_medias_geometricas_classe(
     soma_raio = 0.0
     cont_raio = 0
 
+    # soma o comprimento e o raio de todos os segmentos validos da classe
     for seg in segmentos_classe:
         comp = seg.get("comprimento_3d")
         if comp is not None:
@@ -57,11 +48,13 @@ def calcular_medias_geometricas_classe(
             soma_raio += float(raio)
             cont_raio += 1
 
+    # evita divisao por zero caso algum atributo esteja ausente
     media_comprimento = (
         soma_comprimento / cont_comprimento if cont_comprimento > 0 else 0.0
     )
     media_raio = soma_raio / cont_raio if cont_raio > 0 else 0.0
 
+    # retorna as somas e medias em um dicionario
     return {
         "comprimento_3d_soma": soma_comprimento,
         "comprimento_3d_medio": media_comprimento,
@@ -70,44 +63,29 @@ def calcular_medias_geometricas_classe(
     }
 
 
+# Requisito B0.1 - distribui os segmentos (na ordem da secao LINES) em m classes de residuos modulo m:
+# C_j = {i : i ≡ j (mod m)}, para j = 0, 1, ..., m - 1 (padrao m = 7)
+# usa j = i % m seguindo a Divisao Euclidiana e retorna dicionario com as classes e a tabela de estatisticas
 def agrupar_segmentos_por_modulo(
     segmentos: list[dict[str, Any]],
     m: int = 7,
     qtd_exemplos: int = 5,
 ) -> dict[str, Any]:
-    """
-    Requisito B0.1: Distribui os identificadores dos segmentos i in {0, 1, ..., |E|-1}
-    (na ordem da seção LINES do VTK) em m classes de resíduos módulo m:
-        C_j = {i : i ≡ j (mod m)},  para j = 0, 1, ..., m - 1.
-
-    Nota sobre `%` em Python:
-        O cálculo `j = i % m` (com `m > 0`) segue o Algoritmo da Divisão
-        Euclidiana (`i = m * q + j`, com `0 <= j < m`), associando cada
-        identificador `i` a exatamente uma gaveta modular `j in {0, ..., m-1}`.
-
-    Retorna um dicionário contendo:
-    - `modulo_m`: o módulo utilizado (padrão 7);
-    - `total_segmentos`: |E|;
-    - `classes_segmentos`: dicionário {j: [segmentos da classe C_j]};
-    - `classes_ids`: dicionário {j: [IDs i dos segmentos da classe C_j]};
-    - `classes_conjuntos`: dicionário {j: set(IDs da classe C_j)};
-    - `tabela_classes`: lista de dicionários estruturados por classe C_0 ... C_{m-1}.
-    """
+    # valida se o modulo informado e positivo
     if m <= 0:
         raise ValueError(f"O módulo m deve ser um inteiro positivo (recebido: {m}).")
 
-    # Inicializa as m "gavetas" fixas correspondentes aos restos 0, 1, ..., m - 1
+    # cria as m gavetas vazias para os restos 0, 1, ..., m - 1
     classes_segmentos: dict[int, list[dict[str, Any]]] = {}
     classes_ids: dict[int, list[int]] = {}
     for j in range(m):
         classes_segmentos[j] = []
         classes_ids[j] = []
 
-    # Particionamento modular explícito seguindo a ordem de LINES
+    # distribui cada segmento na gaveta correspondente ao resto da divisao do seu id por m
     for indice_ordem, seg in enumerate(segmentos):
         seg_id = int(seg.get("id", indice_ordem))
-        # Pelo Algoritmo da Divisão Euclidiana (i = m*q + j, 0 <= j < m),
-        # o operador % do Python produz um único resto j em {0, 1, ..., m-1}.
+        # pela Divisao Euclidiana (i = m*q + j, 0 <= j < m), % em Python da um unico resto j em {0..m-1}
         resto_j = seg_id % m
         classes_segmentos[resto_j].append(seg)
         classes_ids[resto_j].append(seg_id)
@@ -116,6 +94,7 @@ def agrupar_segmentos_por_modulo(
     tabela_classes: list[dict[str, Any]] = []
     total_segmentos = len(segmentos)
 
+    # monta os conjuntos de IDs e a tabela com contagem, proporcao, medias e exemplos de cada classe
     for j in range(m):
         segs_j = classes_segmentos[j]
         ids_j = classes_ids[j]
@@ -145,6 +124,7 @@ def agrupar_segmentos_por_modulo(
             }
         )
 
+    # retorna o dicionario completo do agrupamento modular
     return {
         "modulo_m": m,
         "total_segmentos": total_segmentos,

@@ -218,9 +218,6 @@ def ler_conteudo_vtk(
 # Requisito A1 - faz a leitura de um arquivo .vtk no formato ASCII
 # a partir do seu caminho relativo no disco e retorna um dicionario
 def ler_arquivo_vtk(caminho_arquivo: str | Path) -> dict[str, Any]:
-    """
-    Requisito A1: Lê um arquivo .vtk a partir do seu caminho relativo no disco.
-    """
     caminho = Path(caminho_arquivo)
     if not caminho.exists():
         raise FileNotFoundError(f"Arquivo VTK não encontrado: {caminho}")

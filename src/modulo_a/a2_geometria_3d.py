@@ -1,49 +1,43 @@
-"""
-Módulo A2 — Incorporar Geometria Tridimensional (Comprimento Geométrico e Ponto Médio).
-Projeto: CCO Explorer (BCC102 — Matemática Discreta II — UFOP)
-"""
+# Modulo A2 - Geometria Tridimensional (Comprimento Geometrico e Ponto Medio)
+# Feito por Bernardo Sant' Anna Costa
 
 from __future__ import annotations
 
 import math
 from typing import Any
 
-# ==============================================================================
-# A2. Geometria Tridimensional (Comprimento Geométrico e Ponto Médio)
-# ==============================================================================
+# A2 - Geometria Tridimensional (Comprimento Geometrico e Ponto Medio)
 
-
+# Requisito A2 - calcula o comprimento geometrico 3D entre dois pontos P_u e P_v
+# formula: l_i = sqrt((x_v - x_u)^2 + (y_v - y_u)^2 + (z_v - z_u)^2)
 def calcular_comprimento(
     ponto_u: tuple[float, float, float],
     ponto_v: tuple[float, float, float],
 ) -> float:
-    """
-    Requisito A2: Calcula o comprimento geometrico entre
-    P_u = (x_u, y_u, z_u) e P_v = (x_v, y_v, z_v):
-        l_i = sqrt((x_v - x_u)^2 + (y_v - y_u)^2 + (z_v - z_u)^2)
-    """
+    # separa as coordenadas x, y, z de cada ponto
     xu, yu, zu = ponto_u
     xv, yv, zv = ponto_v
 
+    # calcula a diferenca entre as coordenadas em cada eixo
     dx = xv - xu
     dy = yv - yu
     dz = zv - zu
 
+    # retorna a distancia euclidiana 3D
     return math.sqrt((dx * dx) + (dy * dy) + (dz * dz))
 
 
+# Requisito A2 - calcula o ponto medio 3D M_i do segmento com extremos P_u e P_v
+# formula: M_i = ((x_u + x_v) / 2, (y_u + y_v) / 2, (z_u + z_v) / 2)
 def calcular_ponto_medio(
     ponto_u: tuple[float, float, float],
     ponto_v: tuple[float, float, float],
 ) -> tuple[float, float, float]:
-    """
-    Requisito A2: Calcula explicitamente o ponto médio tridimensional M_i do
-    segmento com extremos P_u = (x_u, y_u, z_u) e P_v = (x_v, y_v, z_v):
-        M_i = ((x_u + x_v) / 2, (y_u + y_v) / 2, (z_u + z_v) / 2)
-    """
+    # separa as coordenadas x, y, z de cada extremo
     xu, yu, zu = ponto_u
     xv, yv, zv = ponto_v
 
+    # calcula a media aritmetica em cada eixo
     mx = (xu + xv) / 2.0
     my = (yu + yv) / 2.0
     mz = (zu + zv) / 2.0
@@ -51,15 +45,12 @@ def calcular_ponto_medio(
     return (mx, my, mz)
 
 
+# Requisito A2 - para cada segmento (u, v), incorpora as coordenadas dos extremos P_u e P_v,
+# o comprimento 3D (l_i) e o ponto medio M_i = (mx, my, mz)
 def incorporar_geometria(
     pontos: list[dict[str, Any]],
     segmentos: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """
-    Requisito A2: Dados os extremos (u, v), incorpora as
-    coordenadas de P_u e P_v, o comprimento euclidiano 3D (l_i) e o ponto médio
-    M_i = (mx, my, mz).
-    """
     # cria um dicionario, sendo int o ID do ponto e tuple[float, float, float] as coordenadas (x, y, z)
     arvore: dict[int, tuple[float, float, float]] = {}
     for p in pontos:
@@ -90,6 +81,7 @@ def incorporar_geometria(
             seg["my"] = my
             seg["mz"] = mz
         else:
+            # se algum extremo nao existir na arvore, preenche os campos geometricos com None
             seg["coord_u"] = None
             seg["coord_v"] = None
             seg["comprimento_3d"] = None
@@ -101,12 +93,11 @@ def incorporar_geometria(
     return segmentos
 
 
+# calcula estatisticas descritivas de uma lista de valores numericos
+# retorna um dicionario com quantidade, minimo, maximo, media, mediana, desvio padrao e soma
 def calcular_estatisticas_descritivas(valores: list[float]) -> dict[str, float]:
-    """
-    Calcula estatísticas descritivas (mínimo, máximo, média, mediana, desvio
-    padrão e soma) de forma explícita usando laços e ordenação elementar.
-    """
     n = len(valores)
+    # se a lista estiver vazia retorna tudo zerado
     if n == 0:
         return {
             "quantidade": 0.0,
@@ -118,27 +109,32 @@ def calcular_estatisticas_descritivas(valores: list[float]) -> dict[str, float]:
             "soma": 0.0,
         }
 
+    # ordena os valores para encontrar minimo, maximo e mediana
     ordenados = sorted(float(v) for v in valores)
     minimo = ordenados[0]
     maximo = ordenados[-1]
 
+    # soma todos os valores e calcula a media
     soma = 0.0
     for v in ordenados:
         soma += v
     media = soma / n
 
+    # calcula a mediana (valor central se impar, media dos dois centrais se par)
     meio = n // 2
     if n % 2 == 1:
         mediana = ordenados[meio]
     else:
         mediana = (ordenados[meio - 1] + ordenados[meio]) / 2.0
 
+    # calcula o desvio padrao populacional usando a soma dos quadrados das diferencas
     soma_quadrados = 0.0
     for v in ordenados:
         diff = v - media
         soma_quadrados += diff * diff
     desvio_padrao = math.sqrt(soma_quadrados / n)
 
+    # retorna todas as estatisticas em um dicionario
     return {
         "quantidade": float(n),
         "minimo": minimo,
