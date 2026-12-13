@@ -10,7 +10,7 @@
 O sistema CCO Explorer foi estruturado de forma modular em Python 3 sem dependências de caminhos absolutos, aceitando parâmetros relativos como \texttt{-{-}entrada}, \texttt{-{-}modelo}, \texttt{-{-}trilha} e \texttt{-{-}saida}:
 \begin{itemize}[leftmargin=*, itemsep=1pt, topsep=2pt]
   \item \arq{src/modulo_a/}, \arq{src/modulo_b/}, \arq{src/modulo_c/} e \arq{src/modulo_d/}: núcleos matemáticos puros utilizando apenas estruturas elementares da biblioteca padrão do Python, acompanhados de rotinas executáveis por linha de comando e exportação de $22$ arquivos CSV em \arq{resultados/};
-  \item \arq{app.py} e \arq{src/interface/}: ampliação facultativa em Streamlit e Plotly oferecendo visualização interativa 3D, filtros por classe modular/ancestralidade e o painel integrado do Módulo E;
+  \item \arq{app.py} e \arq{src/interface/}: ampliação facultativa em Streamlit e Plotly oferecendo visualização interativa 3D, filtros por classe modular/ancestralidade e o painel integrado do Módulo E, acessível tanto localmente quanto via navegador web;
   \item \arq{tests/}: suíte automatizada em \texttt{pytest} cobrindo os cinco módulos.
 \end{itemize}
 
@@ -23,6 +23,8 @@ python -m src.modulo_c.modulo_c_contagem
 python -m src.modulo_d.modulo_d_relacoes
 python -m pytest tests -v
 \end{lstlisting}
+
+Além da execução local (instalando \arq{requirements.txt} e executando \texttt{streamlit run app.py}), a interface gráfica interativa do CCO Explorer também pode ser acessada diretamente pelo navegador, sem precisar instalar as dependências do Python ou compilar e executar o projeto localmente, através do URL público disponível em \url{https://bernardo-dev-tp-discreta2.streamlit.app}.
 
 A seguir apresenta-se o \textbf{Resumo Matemático CCO Explorer} consolidado para \texttt{tree3D\_Nterm016.vtk}, seguindo o padrão da Seção 8.2 do enunciado \cite{enunciado2026} com todos os campos efetivamente calculados pelo programa:
 \begin{lstlisting}

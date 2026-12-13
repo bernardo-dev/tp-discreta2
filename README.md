@@ -10,6 +10,12 @@ Matemática Discreta e produzindo validações, geometria 3D e visualizações
 reproduzíveis. A referência completa do trabalho é o arquivo
 [`CCO_Explorer_TP_Matematica_Discreta_II-v2.pdf`](CCO_Explorer_TP_Matematica_Discreta_II-v2.pdf).
 
+> **Interface gráfica online (sem instalação):** a aplicação interativa também
+> pode ser acessada diretamente pelo navegador, sem precisar instalar as
+> dependências do Python ou compilar o projeto localmente, através do URL público
+> disponível em
+> [https://bernardo-dev-tp-discreta2.streamlit.app](https://bernardo-dev-tp-discreta2.streamlit.app).
+
 Os dados fornecidos estão em `data/dados_modelos3D/`. Cada modelo é um arquivo
 VTK com seis variantes de Nterm (16, 32, 64, 128, 256 e 512). Os arquivos PNG
 incluídos são apenas ilustrativos; os resultados devem ser calculados a partir
@@ -61,6 +67,11 @@ Conforme exigido na Seção 5.2 e na Seção 9 do enunciado, este projeto adota 
 Não é necessário instalar bibliotecas adicionais para executar o núcleo do
 Módulo A pela linha de comando. Os dados são processados com recursos padrão
 do Python.
+
+Para utilizar apenas a interface gráfica interativa sem instalar Python nem
+dependências localmente, basta acessar o URL público
+[https://bernardo-dev-tp-discreta2.streamlit.app](https://bernardo-dev-tp-discreta2.streamlit.app)
+diretamente pelo navegador.
 
 ## Executar apenas pela linha de comando
 
@@ -129,9 +140,21 @@ python -m pytest tests
 
 A interface gráfica permite selecionar os modelos VTK, consultar pontos e
 segmentos, visualizar a árvore vascular em 3D e exportar os dados processados.
-Ela deve ser executada em um ambiente virtual para isolar as dependências.
 
-### 1. Criar o ambiente virtual
+### Acesso direto pela web (sem instalação)
+
+A interface gráfica também pode ser acessada diretamente pelo navegador, **sem
+precisar instalar as dependências do Python e sem precisar compilar ou executar
+o projeto localmente**, através do URL público disponível em:
+
+- **Interface gráfica online:** [https://bernardo-dev-tp-discreta2.streamlit.app](https://bernardo-dev-tp-discreta2.streamlit.app)
+
+### Execução local (ambiente virtual)
+
+Caso deseje executar a interface gráfica localmente em sua máquina, recomenda-se
+utilizar um ambiente virtual para isolar as dependências.
+
+#### 1. Criar o ambiente virtual
 
 Na raiz do repositório, no Windows:
 
@@ -145,7 +168,7 @@ No Linux ou macOS:
 python3 -m venv .venv
 ```
 
-### 2. Ativar o ambiente virtual
+#### 2. Ativar o ambiente virtual
 
 Windows — Prompt de Comando:
 
@@ -165,7 +188,7 @@ Linux ou macOS:
 source .venv/bin/activate
 ```
 
-### 3. Instalar as dependências
+#### 3. Instalar as dependências
 
 Com o ambiente virtual ativado, atualize o `pip` e instale todos os pacotes de
 `requirements.txt`:
@@ -182,7 +205,7 @@ O arquivo `requirements.txt` inclui:
 - `streamlit`: interface gráfica;
 - `pytest`: testes automatizados.
 
-### 4. Executar a interface gráfica
+#### 4. Executar a interface gráfica
 
 Ainda na raiz do repositório:
 
@@ -200,7 +223,7 @@ O Streamlit exibirá um endereço local, normalmente `http://localhost:8501`.
 Abra esse endereço no navegador. Para encerrar o servidor, pressione `Ctrl+C`
 no terminal.
 
-### 5. Desativar o ambiente virtual
+#### 5. Desativar o ambiente virtual
 
 Quando terminar:
 
