@@ -1,0 +1,125 @@
+% !TEX root = ../template_artigo_portugues.tex
+
+% ==============================================================================
+% SEÇÃO 3: DADOS, PREMISSAS E MODELAGEM (MÓDULO A)
+% ==============================================================================
+\section{Descrição dos Dados, Premissas e Modelagem (Módulo A)}
+
+\subsection{Dados de Entrada e Premissas Fundamentais}
+
+O conjunto de entrada consiste em seis arquivos VTK disponibilizados na pasta \arq{data/dados_modelos3D/} \cite{dados2026}, acompanhados de imagens PNG ilustrativas. Todos os arquivos seguem o formato \texttt{ASCII} com estrutura \texttt{DATASET POLYDATA} (VTK versão 3.0), organizados em três seções relevantes:
+\begin{itemize}[leftmargin=*, itemsep=1.5pt, topsep=3pt]
+  \item \texttt{POINTS}: declara o total $|V|$ de pontos e lista suas coordenadas tridimensionais $(x, y, z)$;
+  \item \texttt{LINES}: declara o total $|E|$ de segmentos e lista registros no formato \texttt{2 u v}, indicando que cada linha conecta exatamente dois pontos $u$ e $v$;
+  \item \texttt{CELL\_DATA}: declara o escalar \texttt{scalars raio float} associado aos segmentos na mesma ordem de apresentação da seção \texttt{LINES}.
+\end{itemize}
+
+Foram rigorosamente respeitadas quatro premissas fundamentais estabelecidas pelo enunciado \cite{enunciado2026}:
+\begin{enumerate}[leftmargin=*, itemsep=1.5pt, topsep=3pt]
+  \item \textbf{Convenção de identificadores:} os pontos são indexados em $V = \{0, 1, \dots, |V|-1\}$ conforme a ordem em \texttt{POINTS}; os segmentos recebem identificadores próprios em $S = \{0, 1, \dots, |E|-1\}$ conforme a ordem das linhas em \texttt{LINES}.
+  \item \textbf{Orientação e entrada:} cada registro $(u, v)$ representa uma conexão orientada da região proximal (origem) para a região distal, e o ponto de entrada possui identificador $0$.
+  \item \textbf{Ausência de unidades físicas declaradas:} o cabeçalho VTK não especifica se coordenadas ou raios estão em metros, centímetros ou milímetros. Assim, todos os cálculos e tabelas deste relatório operam exclusivamente nas \textbf{unidades originais dos arquivos VTK}, sem conversões ou suposições não autorizadas.
+  \item \textbf{Distinção conceitual e uso das imagens:} distinguem-se formalmente \emph{pontos} (elementos de $V$), \emph{segmentos} (pares orientados de $E$) e \emph{terminais} (pontos de grau de saída nulo). As visualizações tridimensionais exibidas (Figura~\ref{fig:modelos3d}), renderizadas na interface interativa em Streamlit/Plotly a partir dos arquivos VTK, atuam apenas como apoio visual; todos os números apresentados foram calculados diretamente a partir dos dados dos arquivos VTK.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \IfFileExists{imagens/tree3D_Nterm016_streamlit.png}{%
+    \begin{minipage}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{imagens/tree3D_Nterm016_streamlit.png}\\[4pt]
+      {\footnotesize (a) \texttt{tree3D\_Nterm016.vtk} ($T=16$, $|V|=32$, $|E|=31$)}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{imagens/tree3D_Nterm128_streamlit.png}\\[4pt]
+      {\footnotesize (b) \texttt{tree3D\_Nterm128.vtk} ($T=128$, $|V|=256$, $|E|=255$)}
+    \end{minipage}
+  }{%
+    \fbox{\parbox{0.85\textwidth}{\centering\small [Capturas da renderização 3D em Streamlit \texttt{tree3D\_Nterm016\_streamlit.png} e \texttt{tree3D\_Nterm128\_streamlit.png} localizadas em \texttt{docs/template-relatorio/imagens/}.]}}
+  }
+  \caption{Visualização tridimensional de dois modelos da coleção \cite{dados2026} renderizados na interface interativa do CCO Explorer em Streamlit/Plotly (segmentos vasculares coloridos pelo raio em unidades originais VTK, com espessura proporcional). Todos os cálculos estruturais e geométricos foram extraídos diretamente dos arquivos VTK.}
+  \label{fig:modelos3d}
+\end{figure}
+
+A Tabela~\ref{tab:referencia} apresenta os seis arquivos VTK e seus valores de referência oficiais utilizados para conferência estrutural.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Características estruturais de referência dos seis modelos VTK fornecidos.}
+  \label{tab:referencia}
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{Arquivo VTK} & \textbf{Código} & \textbf{Terminais ($N_{\text{term}}$)} & \textbf{Pontos ($|V|$)} & \textbf{Segmentos ($|E|$)} & \textbf{Bifurcações ($B$)} \\
+    \midrule
+    \texttt{tree3D\_Nterm016.vtk} & \texttt{Nterm016} & $16$ & $32$ & $31$ & $15$ \\
+    \texttt{tree3D\_Nterm032.vtk} & \texttt{Nterm032} & $32$ & $64$ & $63$ & $31$ \\
+    \texttt{tree3D\_Nterm064.vtk} & \texttt{Nterm064} & $64$ & $128$ & $127$ & $63$ \\
+    \texttt{tree3D\_Nterm128.vtk} & \texttt{Nterm128} & $128$ & $256$ & $255$ & $127$ \\
+    \texttt{tree3D\_Nterm256.vtk} & \texttt{Nterm256} & $256$ & $512$ & $511$ & $255$ \\
+    \texttt{tree3D\_Nterm512.vtk} & \texttt{Nterm512} & $512$ & $1024$ & $1023$ & $511$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Representação Matemática, Geometria 3D e Validação (A1--A4)}
+
+Cada modelo é modelado como um grafo orientado $G = (V, E)$, implementado em \arq{src/modulo_a/} exclusivamente com listas, dicionários e conjuntos nativos do Python. Na etapa \textbf{A1} (\arq{a1_leitura_vtk.py}), extraem-se o conjunto de pontos $V$, o conjunto de segmentos orientados $E$ e o vetor de raios, armazenando para cada segmento $s_i$ ($0 \le i < |E|$) seu identificador $i$, seus extremos $(u_i, v_i)$ e seu raio $r_i$.
+
+Na etapa \textbf{A2} (\arq{a2_geometria_3d.py}), incorporam-se as coordenadas tridimensionais $P_{u_i} = (x_{u_i}, y_{u_i}, z_{u_i})$ e $P_{v_i} = (x_{v_i}, y_{v_i}, z_{v_i})$, obtendo-se o comprimento geométrico euclidiano $\ell_i$ e o ponto médio $M_i$:
+\begin{equation}
+  \ell_i = \sqrt{(x_{v_i} - x_{u_i})^2 + (y_{v_i} - y_{u_i})^2 + (z_{v_i} - z_{u_i})^2},
+  \qquad
+  M_i = \frac{P_{u_i} + P_{v_i}}{2} = \left(\frac{x_{u_i}+x_{v_i}}{2},\, \frac{y_{u_i}+y_{v_i}}{2},\, \frac{z_{u_i}+z_{v_i}}{2}\right).
+  \label{eq:geometria}
+\end{equation}
+
+Na etapa \textbf{A3} (\arq{a3_validacao.py}), verifica-se sistematicamente a integridade de cada arquivo: (i) igualdade entre os totais de pontos, linhas e \texttt{CELL\_DATA} declarados no cabeçalho e efetivamente lidos, sem sobra de coordenadas ou linhas malformadas; (ii) pertinência de todos os índices $u_i, v_i$ ao conjunto \texttt{POINTS}, formato estrito \texttt{2 u v} e ausência de autolaços ($u_i \ne v_i$); e (iii) correspondência biunívoca entre segmentos e valores de raio estritamente positivos ($r_i > 0$).
+
+Na etapa \textbf{A4} (\arq{a4_estrutura.py}), contabilizam-se por laços simples o grau de entrada $g_{\text{in}}(v)$ e o grau de saída $g_{\text{out}}(v)$ de cada ponto $v \in V$. Em vez de assumir a topologia previamente, o programa classifica empiricamente todos os pontos em quatro categorias: \textbf{ponto de entrada} ($g_{\text{in}}=0, g_{\text{out}}=1$, confirmando ser único e de índice $0$); \textbf{bifurcação interna} ($g_{\text{in}}=1, g_{\text{out}}=2$, separando-a rigorosamente do ponto de entrada); \textbf{terminal} ($g_{\text{in}}=1, g_{\text{out}}=0$); e \textbf{grau inesperado} (qualquer outra combinação, como detector de anomalias).
+
+\subsection{Resultados Consolidados do Módulo A}
+
+A execução de \arq{src/modulo_a/modulo_a_vtk.py} confirmou validação \texttt{OK}, zero pontos com graus inesperados, ponto de entrada único de identificador $0$ e coincidência exata com a Tabela~\ref{tab:referencia} em todos os seis arquivos VTK. A Tabela~\ref{tab:consolidada_a} consolida as métricas estruturais e estatísticas geométricas 3D exportadas em \arq{resultados/tabela_consolidada_6_modelos.csv}, e a Tabela~\ref{tab:amostra_segmentos} exibe uma amostra dos atributos calculados por segmento em \arq{resultados/segmentos_Nterm016.csv}.
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{Tabela consolidada dos seis modelos VTK processados pelo Módulo A (valores geométricos nas unidades originais VTK).}
+  \label{tab:consolidada_a}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccccccccccc}
+    \toprule
+    \textbf{Modelo} & $|V|$ & $|E|$ & $T$ & $B$ & \textbf{Ent.} & \textbf{A3} & $r_{\min}$ & $r_{\max}$ & $\bar{r}$ & $r_{\text{med}}$ & $\bar{\ell}$ & $\ell_{\text{med}}$ \\
+    \midrule
+    \texttt{Nterm016} & $32$ & $31$ & $16$ & $15$ & $0$ & OK & $0{,}2261241$ & $0{,}6870107$ & $0{,}3693030$ & $0{,}3037436$ & $0{,}0122457$ & $0{,}0119401$ \\
+    \texttt{Nterm032} & $64$ & $63$ & $32$ & $31$ & $0$ & OK & $0{,}2131721$ & $0{,}8372862$ & $0{,}3685469$ & $0{,}3016289$ & $0{,}0094749$ & $0{,}0094825$ \\
+    \texttt{Nterm064} & $128$ & $127$ & $64$ & $63$ & $0$ & OK & $0{,}2052275$ & $1{,}0178490$ & $0{,}3614385$ & $0{,}3002830$ & $0{,}0072199$ & $0{,}0071727$ \\
+    \texttt{Nterm128} & $256$ & $255$ & $128$ & $127$ & $0$ & OK & $0{,}1454073$ & $1{,}2258493$ & $0{,}3533890$ & $0{,}2846929$ & $0{,}0054043$ & $0{,}0053098$ \\
+    \texttt{Nterm256} & $512$ & $511$ & $256$ & $255$ & $0$ & OK & $0{,}1191695$ & $1{,}2472028$ & $0{,}2921103$ & $0{,}2316497$ & $0{,}0040902$ & $0{,}0039072$ \\
+    \texttt{Nterm512} & $1024$ & $1023$ & $512$ & $511$ & $0$ & OK & $0{,}0955688$ & $1{,}2665547$ & $0{,}2415209$ & $0{,}1877817$ & $0{,}0030967$ & $0{,}0029117$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{Amostra dos primeiros sete segmentos de \texttt{Nterm016} (\texttt{resultados/segmentos\_Nterm016.csv}, unidades originais VTK).}
+  \label{tab:amostra_segmentos}
+  \begin{tabular}{cccccccc}
+    \toprule
+    $i$ & $u_i$ & $v_i$ & $r_i$ & $\ell_i$ & $m_x$ & $m_y$ & $m_z$ \\
+    \midrule
+    $0$ & $0$ & $6$ & $0{,}6870107$ & $0{,}0046576$ & $-0{,}0000797$ & $-0{,}0002856$ & $0{,}0264843$ \\
+    $1$ & $6$ & $12$ & $0{,}3820385$ & $0{,}0169003$ & $0{,}0050744$ & $0{,}0032312$ & $0{,}0187381$ \\
+    $2$ & $12$ & $24$ & $0{,}3535626$ & $0{,}0114206$ & $0{,}0128764$ & $0{,}0086286$ & $0{,}0084575$ \\
+    $3$ & $24$ & $25$ & $0{,}2924294$ & $0{,}0150580$ & $0{,}0158911$ & $0{,}0141264$ & $-0{,}0028099$ \\
+    $4$ & $24$ & $13$ & $0{,}2677292$ & $0{,}0105796$ & $0{,}0200599$ & $0{,}0088595$ & $0{,}0014175$ \\
+    $5$ & $12$ & $7$ & $0{,}2261241$ & $0{,}0092051$ & $0{,}0105652$ & $0{,}0115850$ & $0{,}0126665$ \\
+    $6$ & $6$ & $18$ & $0{,}6451297$ & $0{,}0012389$ & $-0{,}0001806$ & $-0{,}0006473$ & $0{,}0235600$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

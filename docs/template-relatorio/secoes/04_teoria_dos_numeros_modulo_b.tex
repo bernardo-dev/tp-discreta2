@@ -1,0 +1,104 @@
+% !TEX root = ../template_artigo_portugues.tex
+
+% ==============================================================================
+% SEÇÃO 4: TEORIA DOS NÚMEROS (MÓDULO B)
+% ==============================================================================
+\section{Teoria dos Números Aplicada à Consulta de Segmentos (Módulo B)}
+
+\subsection{Parte B0 --- Classes de Resíduos Módulo 7, Partição e Casa dos Pombos}
+
+Para o modelo \texttt{Nterm128}, cada segmento recebe o identificador $i \in S = \{0, 1, \dots, 254\}$ ($|E|=255$) segundo sua ordem na seção \texttt{LINES}. Fixando o módulo $m = 7$, definem-se sete classes de resíduos:
+\begin{equation}
+  C_j = \{i \in S : i \equiv j \pmod{7}\}, \qquad j \in \{0, 1, 2, 3, 4, 5, 6\}.
+  \label{eq:classes_mod7}
+\end{equation}
+Pelo \textbf{Algoritmo da Divisão Euclidiana}, para cada inteiro $i$ e divisor $m = 7 > 0$ existem inteiros únicos $q$ e $j$ tais que $i = 7q + j$ com $0 \le j < 7$. Em Python (\arq{src/modulo_b/b0_1_agrupamento_modular.py}), o operador \texttt{\%} retorna exatamente esse resto não negativo $j = i \bmod 7$, assegurando o mapeamento único de cada segmento para sua classe. A Tabela~\ref{tab:b0_mod7} apresenta os resultados de \textbf{B0.1} exportados em \arq{resultados/b0_classes_mod7_Nterm128.csv}.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Agrupamento modular dos $255$ segmentos de \texttt{Nterm128} módulo $7$ (Parte B0.1, unidades originais VTK).}
+  \label{tab:b0_mod7}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{cccccccl}
+    \toprule
+    \textbf{Classe} & \textbf{Resto $j$} & \textbf{Congruência} & $|C_j|$ & \textbf{Prop. (\%)} & $\bar{\ell}$ \textbf{(3D)} & $\bar{r}$ & \textbf{5 primeiros IDs} \\
+    \midrule
+    $C_0$ & $0$ & $i \equiv 0 \pmod{7}$ & $37$ & $14{,}51\%$ & $0{,}0056303$ & $0{,}3598242$ & $0, 7, 14, 21, 28$ \\
+    $C_1$ & $1$ & $i \equiv 1 \pmod{7}$ & $37$ & $14{,}51\%$ & $0{,}0051181$ & $0{,}3376850$ & $1, 8, 15, 22, 29$ \\
+    $C_2$ & $2$ & $i \equiv 2 \pmod{7}$ & $37$ & $14{,}51\%$ & $0{,}0048016$ & $0{,}3679505$ & $2, 9, 16, 23, 30$ \\
+    $C_3$ & $3$ & $i \equiv 3 \pmod{7}$ & $36$ & $14{,}12\%$ & $0{,}0063859$ & $0{,}3472659$ & $3, 10, 17, 24, 31$ \\
+    $C_4$ & $4$ & $i \equiv 4 \pmod{7}$ & $36$ & $14{,}12\%$ & $0{,}0050498$ & $0{,}3646519$ & $4, 11, 18, 25, 32$ \\
+    $C_5$ & $5$ & $i \equiv 5 \pmod{7}$ & $36$ & $14{,}12\%$ & $0{,}0052339$ & $0{,}3681132$ & $5, 12, 19, 26, 33$ \\
+    $C_6$ & $6$ & $i \equiv 6 \pmod{7}$ & $36$ & $14{,}12\%$ & $0{,}0056286$ & $0{,}3280848$ & $6, 13, 20, 27, 34$ \\
+    \midrule
+    \textbf{Total / Global} & --- & $\bigcup_{j=0}^{6} C_j = S$ & $\mathbf{255}$ & $\mathbf{100{,}00\%}$ & $\mathbf{0{,}0054043}$ & $\mathbf{0{,}3533890}$ & $\{0, 1, \dots, 254\}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Validação da partição (B0.2).} O módulo \arq{b0_2_validacao_particao.py} verifica explicitamente os três axiomas de partição sobre os conjuntos de IDs reais: (i) \emph{não-vacuidade}, com $|C_j| > 0$ para todo $j \in \{0, \dots, 6\}$; (ii) \emph{disjunção dois a dois}, com $C_j \cap C_k = \varnothing$ em todos os $\binom{7}{2} = 21$ pares distintos $0 \le j < k \le 6$; e (iii) \emph{cobertura exata}, com $\bigcup_{j=0}^{6} C_j = \{0, 1, \dots, 254\}$ e $\sum_{j=0}^{6} |C_j| = 3 \cdot 37 + 4 \cdot 36 = 111 + 144 = 255 = |E|$.
+
+\paragraph{Princípio da Casa dos Pombos Generalizado (B0.3).} Ao distribuir $N = |E| = 255$ segmentos (\emph{pombos}) em $m = 7$ classes de resíduos (\emph{gavetas}), o Princípio da Casa dos Pombos Generalizado garante que ao menos uma classe contém pelo menos:
+\begin{equation}
+  \max_{0 \le j \le 6} |C_j| \ge \left\lceil \frac{N}{m} \right\rceil = \left\lceil \frac{255}{7} \right\rceil = \lceil 36{,}4286 \rceil = 37 \text{ segmentos.}
+\end{equation}
+Como $255 = 7 \cdot 36 + 3$ (quociente $q = 36$, resto $r = 3$), exatamente as três primeiras classes ($C_0, C_1, C_2$) recebem $q + 1 = 37$ elementos e as quatro restantes ($C_3, C_4, C_5, C_6$) recebem $q = 36$ elementos, confirmando computacionalmente $\max |C_j| = 37 \ge 37$ (\arq{b0_3_casa_dos_pombos.py}).
+
+\paragraph{Consulta por classes de resíduos (B0.4).} A congruência $i \equiv j \pmod{7}$ funciona como uma função de endereçamento determinístico $h(i) = i \bmod 7$, análoga a uma tabela de dispersão (\emph{hash}) com $7$ compartimentos. Dado qualquer identificador $i$, sua classe é obtida em tempo $O(1)$ de modo $100\%$ reprodutível e balanceado (\arq{b0_4_consulta_residuos.py}). A demonstração formal de que $i \equiv j \pmod{7}$ define uma relação de equivalência cujas classes coincidem com $C_0, \dots, C_6$ é retomada na Seção~\ref{sec:d6}.
+
+\subsection{Parte B1 --- Trilha 1 Escolhida: Algoritmo de Euclides e Teorema Chinês do Resto}
+
+Entre as três trilhas eletivas do enunciado \cite{enunciado2026}, o grupo escolheu e implementou a \textbf{Trilha 1 --- Algoritmo de Euclides e Teorema Chinês do Resto (recomendada)}, codificada em \arq{src/modulo_b/b1_trilha1_tcr.py}. A escolha justifica-se por articular diretamente três conceitos centrais de Teoria dos Números --- verificação de coprimalidade via Euclides, cálculo de inversos modulares via Identidade de Bézout e redução de sistemas simultâneos pelo Teorema Chinês do Resto (TCR) ---, permitindo validar cruzadamente duas estratégias algorítmicas distintas.
+
+Deseja-se selecionar os segmentos cujos identificadores satisfazem o sistema simultâneo:
+\begin{equation}
+  \begin{cases}
+    i \equiv 1 \pmod{4},\\
+    i \equiv 2 \pmod{5}.
+  \end{cases}
+  \label{eq:sistema_tcr}
+\end{equation}
+
+\paragraph{Passo 1 --- Algoritmo de Euclides e Identidade de Bézout.} Aplicando divisões euclidianas sucessivas a $5$ e $4$:
+\[
+  5 = 1 \cdot 4 + 1, \qquad 4 = 4 \cdot 1 + 0 \implies \mdc(4, 5) = 1.
+\]
+Como $\mdc(4,5)=1$, os módulos são coprimos e o TCR garante solução única módulo $M = 4 \cdot 5 = 20$. Pelo Algoritmo de Euclides Estendido, obtém-se a Identidade de Bézout $4 \cdot (-1) + 5 \cdot (1) = 1$.
+
+\paragraph{Passo 2 --- Construção pelo Teorema Chinês do Resto.} Definindo $M = 20$, $M_1 = M/4 = 5$ e $M_2 = M/5 = 4$, determinam-se os inversos modulares $y_1 = M_1^{-1} \bmod 4$ e $y_2 = M_2^{-1} \bmod 5$:
+\[
+  5 \cdot 1 = 5 \equiv 1 \pmod{4} \implies y_1 = 1, \qquad
+  4 \cdot 4 = 16 \equiv 1 \pmod{5} \implies y_2 = 4.
+\]
+Combinando os termos pela fórmula construtiva do TCR:
+\begin{equation}
+  i \equiv r_1 M_1 y_1 + r_2 M_2 y_2 = (1 \cdot 5 \cdot 1) + (2 \cdot 4 \cdot 4) = 5 + 32 = 37 \equiv 17 \pmod{20}.
+  \label{eq:solucao_tcr}
+\end{equation}
+\emph{Conferência cruzada por substituição:} da primeira congruência tem-se $i = 1 + 4k$ ($k \in \mathbb{Z}$); substituindo na segunda, $1 + 4k \equiv 2 \pmod{5} \implies 4k \equiv 1 \pmod{5} \implies k \equiv 4 \pmod{5}$, donde $i = 1 + 4(4 + 5t) = 17 + 20t$, confirmando $i \equiv 17 \pmod{20}$.
+
+\paragraph{Passo 3 --- Validação computacional em \texttt{Nterm128} e \texttt{Nterm512}.} A função \arq{consultar_segmentos_trilha1} executa duas seleções independentes: (i) teste direto das duas congruências (\texttt{i \% 4 == 1 and i \% 5 == 2}) e (ii) teste único pela congruência equivalente (\texttt{i \% 20 == 17}). A Tabela~\ref{tab:b1_tcr} resume os resultados exportados em \arq{resultados/b1_trilha1_tcr_resumo.csv}, confirmando coincidência exata das listas e estatísticas em ambos os modelos.
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{Resultados da Trilha 1 (Euclides e TCR) em \texttt{Nterm128} e \texttt{Nterm512} (unidades originais VTK).}
+  \label{tab:b1_tcr}
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{lccccccccl}
+    \toprule
+    \textbf{Modelo} & $|E|$ & \textbf{2 Cong.} & \textbf{TCR} & \textbf{Coinc.?} & \textbf{\% Sel.} & $\bar{\ell}$ \textbf{(amostra)} & $\bar{\ell}$ \textbf{(global)} & $\bar{r}$ \textbf{(amostra / global)} & \textbf{IDs ($i \equiv 17 \bmod 20$)} \\
+    \midrule
+    \texttt{Nterm128} & $255$ & $12$ & $12$ & Sim & $4{,}71\%$ & $0{,}0053267$ & $0{,}0054043$ & $0{,}3588772$ / $0{,}3533890$ & $17, 37, 57, \dots, 237$ \\
+    \texttt{Nterm512} & $1023$ & $51$ & $51$ & Sim & $4{,}99\%$ & $0{,}0033259$ & $0{,}0030967$ & $0{,}2423017$ / $0{,}2415209$ & $17, 37, 57, \dots, 1017$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Critério de Pertinência e Limites da Classificação dos Identificadores}
+
+\begin{tcolorbox}[colback=softred, colframe=ufopred, arc=2pt, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+\footnotesize
+\textbf{Observação Crítica (Critério de Pertinência):} Os identificadores $i \in \{0, 1, \dots, |E|-1\}$ são meros rótulos computacionais determinados pela ordem de gravação dos segmentos na seção \texttt{LINES} do arquivo VTK. Assim, tanto o agrupamento módulo $7$ (Parte B0) quanto a seleção $i \equiv 17 \pmod{20}$ (Parte B1) têm utilidade estritamente computacional --- indexação determinística, particionamento balanceado, amostragem sistemática ($\approx 1/20 = 5\%$ dos registros) e verificação cruzada de algoritmos. \textbf{Não se pode concluir} que uma classe modular específica possua propriedades fisiológicas, hemodinâmicas ou anatômicas especiais; as pequenas diferenças entre $\bar{\ell}$ ou $\bar{r}$ das classes e as médias globais refletem apenas variabilidade amostral sobre a ordenação do arquivo.
+\end{tcolorbox}

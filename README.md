@@ -43,7 +43,7 @@ dos VTK.
 Conforme exigido na Seção 5.2 e na Seção 9 do enunciado, este projeto adota a
 **Trilha 1 — Algoritmo de Euclides e Teorema Chinês do Resto (recomendada)**:
 
-- Verificação de $\operatorname{mdc}(4, 5) = 1$ pelo Algoritmo de Euclides (e
+- Verificação de $\mathrm{mdc}(4, 5) = 1$ pelo Algoritmo de Euclides (e
   Identidade de Bézout pelo Algoritmo Estendido);
 - Resolução do sistema simultâneo $i \equiv 1 \pmod 4$ e $i \equiv 2 \pmod 5$
   pelo Teorema Chinês do Resto, obtendo a classe equivalente $i \equiv 17 \pmod{20}$;

@@ -1,0 +1,34 @@
+% !TEX root = ../template_artigo_portugues.tex
+
+% ==============================================================================
+% CONTRIBUIÇÕES, RECURSOS E AGRADECIMENTOS
+% ==============================================================================
+\section*{Contribuições dos Integrantes}
+
+Em conformidade com as Seções 8.1 e 9 do enunciado \cite{enunciado2026}, a Tabela~\ref{tab:contribuicoes} registra a participação efetiva de cada integrante do grupo na análise matemática, na implementação em Python, nos testes e na redação do relatório.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Registro de contribuições dos integrantes do grupo no desenvolvimento do CCO Explorer.}
+  \label{tab:contribuicoes}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Integrante} & \textbf{Principais Contribuições (Código, Análise Matemática e Documentação)} \\
+    \midrule
+    \textbf{Bernardo Sant' Anna Costa} & Implementação completa do Módulo A (\arq{a1_leitura_vtk.py} a \arq{modulo_a_vtk.py}), do Módulo B0 (\arq{b0_1} a \arq{b0_4}) e do núcleo matemático da Trilha 1 em B1 (\arq{b1_trilha1_tcr.py} e \arq{modulo_b_numeros.py}); estrutura base da interface Streamlit, \arq{README.md}, testes dos Módulos A e B, revisão técnica e finalização do relatório em \LaTeX. \\
+    \addlinespace[2.5pt]
+    \textbf{Juliana Aparecida Borges} & Implementação completa do Módulo C (\arq{c1_contagem.py}, \arq{c2_recorrencias.py}, \arq{modulo_c_contagem.py}) e do Módulo D (\arq{d1_d4_relacoes.py}, \arq{d5_d6_fechos_ordem.py}, \arq{modulo_d_relacoes.py}); interfaces interativas com renderizador 3D dos Módulos C e D, exportação de resultados CSV, suítes de testes \arq{test_modulo_c.py} e \arq{test_modulo_d.py}, e redação da análise de contagem, recorrências e relações. \\
+    \addlinespace[2.5pt]
+    \textbf{Sâmela Corrêa do Amaral} & Implementação da interface da Trilha B1 (\arq{aba_b1_trilha_eletiva.py}), atualização da integração e do checklist de testes do Módulo E (\arq{aba_resumo_integrado.py}), validação cruzada dos resultados teóricos e elaboração inicial da redação científica do relatório. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section*{Bibliotecas, Recursos Utilizados e Honestidade Acadêmica}
+
+Em atendimento à Seção 13 do enunciado \cite{enunciado2026}, declara-se que o núcleo matemático dos Módulos A, B, C e D foi implementado em \textbf{Python 3} utilizando exclusivamente módulos da biblioteca padrão (\texttt{math}, \texttt{csv}, \texttt{pathlib}, \texttt{argparse} e tipos nativos), garantindo transparência integral sobre cada cálculo discreto. Como facilidades de apoio para organização tabular, visualização 3D interativa e testes automatizados, empregaram-se as bibliotecas listadas em \arq{requirements.txt}: \texttt{pandas}, \texttt{numpy}, \texttt{plotly}, \texttt{streamlit} e \texttt{pytest}. A editoração científica foi produzida em \LaTeX{} (\texttt{pdflatex}). Ferramentas de inteligência artificial foram utilizadas de modo auxiliar na revisão estrutural do texto, na conferência de consistência entre o código e o relatório e na formatação \LaTeX{}; todos os resultados numéricos, demonstrações matemáticas e implementações foram executados, auditados e compreendidos integralmente pelos integrantes do grupo.
+
+\section*{Agradecimentos}
+
+Os autores agradecem ao Departamento de Computação (DECOM) e à Universidade Federal de Ouro Preto (UFOP) pelo suporte institucional e pela infraestrutura computacional. Agradecem também ao professor Rafael Alves Bonfim de Queiroz pela proposta do trabalho, pelas orientações em sala e pela disponibilização do conjunto de dados tridimensionais no âmbito da \textbf{Plataforma CCO/UFOP}.

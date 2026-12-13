@@ -1,0 +1,27 @@
+% !TEX root = ../template_artigo_portugues.tex
+
+% ==============================================================================
+% SEÇÃO 2: TRABALHOS RELACIONADOS
+% ==============================================================================
+\section{Trabalhos Relacionados}
+
+O método \emph{Constrained Constructive Optimization} (CCO) foi introduzido por Schreiner e Buxbaum \cite{schreiner1993} como uma abordagem computacional para gerar árvores arteriais sintéticas sujeitas a restrições geométricas e fisiológicas. Posteriormente, Karch et al.\ \cite{karch1999} estenderam a formulação para representações tridimensionais de árvores arteriais, ampliando a fidelidade geométrica dos modelos gerados. Mais recentemente, Kerautret et al.\ \cite{kerautret2023} apresentaram o \emph{OpenCCO}, uma implementação aberta voltada à geração de árvores vasculares bidimensionais e tridimensionais.
+
+Diferentemente desses trabalhos, focados na geração e na otimização hemodinâmica de redes vasculares, o presente projeto adota modelos tridimensionais já disponibilizados em arquivos VTK \cite{dados2026} e concentra-se na modelagem discreta, na demonstração formal e na validação computacional de suas propriedades matemáticas. A Tabela~\ref{tab:relacionados} sintetiza a comparação qualitativa entre as abordagens da literatura e a proposta do CCO Explorer.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Comparação qualitativa entre métodos da literatura e a proposta do CCO Explorer.}
+  \label{tab:relacionados}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Abordagem} & \textbf{Foco Principal} & \textbf{Estrutura Representada} & \textbf{Relação com o Trabalho} \\
+    \midrule
+    CCO Clássico \cite{schreiner1993} & Geração e otimização construtiva de árvores vasculares sob restrições & Árvore vascular sintética & Base conceitual para os modelos analisados \\
+    Modelo CCO 3D \cite{karch1999} & Representação geométrica tridimensional de redes arteriais & Estrutura vascular 3D & Relaciona-se diretamente aos modelos tridimensionais utilizados \\
+    OpenCCO \cite{kerautret2023} & Implementação aberta do método CCO para redes 2D e 3D & Árvores vasculares 2D e 3D & Ferramenta voltada à geração computacional dos modelos \\
+    \textbf{Proposto (CCO Explorer)} & \textbf{Análise matemática discreta e validação estrutural reprodutível} & \textbf{Arquivos VTK modelados por grafos, conjuntos e relações} & \textbf{Aplicação dos quatro eixos de Matemática Discreta II aos dados fornecidos} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

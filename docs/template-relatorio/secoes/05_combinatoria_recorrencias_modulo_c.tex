@@ -1,0 +1,101 @@
+% !TEX root = ../template_artigo_portugues.tex
+
+% ==============================================================================
+% SEÇÃO 5: ANÁLISE COMBINATÓRIA E RECORRÊNCIAS (MÓDULO C)
+% ==============================================================================
+\section{Análise Combinatória e Relações de Recorrência (Módulo C)}
+
+\subsection{Parte C1 --- Técnicas de Contagem e Inclusão--Exclusão}
+
+\paragraph{C1.1 --- Relações estruturais entre $T$, $B$, $|V|$ e $|E|$.} Com base na verificação empírica dos graus realizada no Módulo A em todos os seis arquivos, o conjunto de pontos particiona-se disjuntamente em $1$ ponto de entrada ($g_{\text{in}}=0, g_{\text{out}}=1$), $B$ bifurcações ($g_{\text{in}}=1, g_{\text{out}}=2$) e $T$ terminais ($g_{\text{in}}=1, g_{\text{out}}=0$). A partir da dupla contagem das extremidades dos segmentos orientados ($\sum_{v \in V} g_{\text{in}}(v) = \sum_{v \in V} g_{\text{out}}(v) = |E|$), deduzem-se seis identidades estruturais:
+\begin{align}
+  |V| &= 1 + B + T, & |E| &= \sum_{v \in V} g_{\text{in}}(v) = 0 + B + T = |V| - 1, \label{eq:est1}\\
+  |E| &= \sum_{v \in V} g_{\text{out}}(v) = 1 + 2B, & 1 + 2B &= B + T \implies B = T - 1, \label{eq:est2}\\
+  |V| &= 1 + (T - 1) + T = 2T, & |E| &= 2T - 1. \label{eq:est3}
+\end{align}
+O módulo \arq{src/modulo_c/c1_contagem.py} confirmou que todas as seis identidades são satisfeitas simultaneamente nos seis modelos VTK (\arq{resultados/c11_relacoes_estruturais.csv}).
+
+\paragraph{C1.2 --- Combinações simples de dois terminais.} Para escolher dois terminais distintos sem considerar a ordem e sem repetição dentre os $T$ terminais de um modelo, emprega-se o coeficiente binomial $\binom{T}{2} = \frac{T(T-1)}{2}$, pois cada escolha corresponde a um subconjunto não ordenado de cardinalidade $2$: o par $\{t_1, t_2\}$ é idêntico a $\{t_2, t_1\}$ e exclui-se $t_1 = t_2$.
+
+\paragraph{C1.3 --- Pares ordenados bifurcação--terminal.} Para formar pares ordenados $(b, t)$ onde $b \in \mathcal{B}$ (conjunto das $B$ bifurcações) e $t \in \mathcal{T}$ (conjunto dos $T$ terminais), as escolhas de $b$ e $t$ são etapas independentes de conjuntos disjuntos. Pelo \textbf{Princípio Multiplicativo} (Princípio Fundamental da Contagem), a cardinalidade do produto cartesiano $\mathcal{B} \times \mathcal{T}$ é $|\mathcal{B} \times \mathcal{T}| = B \cdot T$. A Tabela~\ref{tab:c12_c13} consolida os resultados de C1.2 e C1.3 (\arq{c12_combinacoes_terminais.csv} e \arq{c13_pares_bifurcacao_terminal.csv}).
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Resultados combinatórios de C1.2 (combinações de terminais) e C1.3 (princípio multiplicativo).}
+  \label{tab:c12_c13}
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Modelo} & \textbf{Terminais ($T$)} & \textbf{Bifurcações ($B$)} & \textbf{C1.2: $\binom{T}{2} = \frac{T(T-1)}{2}$} & \textbf{C1.3: $|\mathcal{B}\times\mathcal{T}| = B \cdot T$} \\
+    \midrule
+    \texttt{Nterm016} & $16$ & $15$ & $\binom{16}{2} = \frac{16 \cdot 15}{2} = \mathbf{120}$ & $15 \times 16 = \mathbf{240}$ \\
+    \texttt{Nterm128} & $128$ & $127$ & $\binom{128}{2} = \frac{128 \cdot 127}{2} = \mathbf{8\,128}$ & $127 \times 128 = \mathbf{16\,256}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{C1.4 --- Princípio da Inclusão--Exclusão sobre a geometria 3D (\texttt{Nterm128}).} No modelo \texttt{Nterm128} ($|E| = 255$), calcularam-se a mediana dos raios $r_{\text{med}} = 0{,}2846929$ e a mediana dos comprimentos tridimensionais $\ell_{\text{med}} = 0{,}0053098$ (unidades originais VTK). Definindo-se os conjuntos de segmentos:
+\[
+  A = \{i \in S : r_i \ge r_{\text{med}}\}, \qquad B = \{i \in S : \ell_i \ge \ell_{\text{med}}\},
+\]
+a função \arq{analisar_inclusao_exclusao} (\arq{resultados/c14_inclusao_exclusao_Nterm128.csv}) obteve $|A| = 128$, $|B| = 128$, $|A \cap B| = 42$ e $|A \cup B| = 214$, verificando numericamente a identidade do \textbf{Princípio da Inclusão--Exclusão}:
+\begin{equation}
+  |A \cup B| = |A| + |B| - |A \cap B| = 128 + 128 - 42 = 214.
+  \label{eq:inc_exc}
+\end{equation}
+\emph{Interpretação geométrica real:} como $|E| = 255$ é ímpar e não há empates no valor mediano, a mediana ocupa a $128^{\text{a}}$ posição ordenada, garantindo exatamente $128$ segmentos em $A$ e $128$ em $B$ ($50{,}2\%$ cada). Contudo, apenas $|A \cap B| = 42$ segmentos ($16{,}5\%$ da rede) são simultaneamente mais calibrosos e mais longos que as respectivas medianas --- abaixo dos $\approx 64$ esperados sob independência estatística ($25\%$). Por outro lado, $86$ segmentos pertencem exclusivamente a $A$ (calibre alto e comprimento curto, típicos de troncos proximais ramificados), $86$ pertencem exclusivamente a $B$ (segmentos longos e finos, comuns em ramos distais), $|A \cup B| = 214$ ($83{,}9\%$) satisfazem ao menos um dos critérios e $|S \setminus (A \cup B)| = 41$ ($16{,}1\%$) situam-se estritamente abaixo de ambas as medianas. Diferentemente das consultas por IDs do Módulo B, esta análise extrai uma característica geométrica real da morfologia tridimensional da rede.
+
+\subsection{Parte C2 --- Relações de Recorrência, Resoluções e Validação}
+
+Ordenando os seis modelos por $N_{\text{term}} = 16 \cdot 2^k$ para $k \in \{0, 1, 2, 3, 4, 5\}$, seja $e_k$ o número de segmentos do $k$-ésimo modelo: $(31, 63, 127, 255, 511, 1023)$. Observa-se em \textbf{C2.1} que cada termo satisfaz $e_k = 2 e_{k-1} + 1$, com condição inicial $e_0 = 31$ (\arq{src/modulo_c/c2_recorrencias.py}).
+
+\paragraph{C2.2 --- Resolução por iteração (substituição sucessiva).} Expandindo a recorrência a partir de $e_k$:
+\begin{align}
+  e_k &= 2 e_{k-1} + 1 = 2(2 e_{k-2} + 1) + 1 = 2^2 e_{k-2} + 2 + 1 \nonumber\\
+      &= 2^3 e_{k-3} + 2^2 + 2 + 1 = \dots = 2^k e_0 + \sum_{j=0}^{k-1} 2^j
+      = 31 \cdot 2^k + (2^k - 1) = 32 \cdot 2^k - 1.
+  \label{eq:iteracao}
+\end{align}
+
+\paragraph{C2.3 --- Resolução pelo método da equação característica.} Trata-se de uma recorrência linear não homogênea de primeira ordem com coeficientes constantes, $e_k - 2 e_{k-1} = 1$:
+\begin{enumerate}[leftmargin=*, itemsep=1pt, topsep=2pt]
+  \item \emph{Solução homogênea:} para $e_k^{(h)} - 2 e_{k-1}^{(h)} = 0$, a equação característica é $r - 2 = 0 \implies r = 2$, logo $e_k^{(h)} = C \cdot 2^k$;
+  \item \emph{Solução particular:} como o termo não homogêneo é constante ($f(k) = 1$), testa-se $e_k^{(p)} = d$, donde $d - 2d = 1 \implies d = -1$;
+  \item \emph{Solução geral e condição inicial:} $e_k = e_k^{(h)} + e_k^{(p)} = C \cdot 2^k - 1$. Aplicando $e_0 = 31$, tem-se $C \cdot 2^0 - 1 = 31 \implies C = 32$, resultando em:
+\end{enumerate}
+\begin{equation}
+  e_k = 32 \cdot 2^k - 1 = 2^{k+5} - 1.
+  \label{eq:caracteristica}
+\end{equation}
+Ambas as técnicas --- iteração (\ref{eq:iteracao}) e equação característica (\ref{eq:caracteristica}) --- conduzem exatamente à mesma forma fechada e reproduzem sem erro os seis arquivos reais.
+
+\paragraph{C2.4 --- Segunda relação de recorrência e pressupostos de generalização.} Para o número de bifurcações $B_k$ na coleção ($15, 31, 63, 127, 255, 511$), formula-se a recorrência análoga:
+\begin{equation}
+  B_k = 2 B_{k-1} + 1, \quad B_0 = 15 \implies B_k = 16 \cdot 2^k - 1 = T_k - 1,
+  \label{eq:rec_bif}
+\end{equation}
+acompanhada de $T_k = 16 \cdot 2^k$ e $|V_k| = 2 T_k = 32 \cdot 2^k$. Para que essas relações se generalizem a modelos fora desta coleção, exigem-se três pressupostos estruturais: (i) topologia de árvore estritamente binária (sem ciclos ou anastomoses, com toda bifurcação possuindo grau de saída $2$); (ii) existência de exatamente um ponto de entrada de grau de saída $1$; e (iii) progressão geométrica de razão $2$ na quantidade de terminais $N_{\text{term}}$ entre modelos sucessivos. A Tabela~\ref{tab:recorrencias} confronta todos os valores calculados com os dados reais (\arq{resultados/c2_recorrencias.csv}).
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{Confronto entre valores reais dos seis VTK e as recorrências/fórmulas fechadas (Módulo C2).}
+  \label{tab:recorrencias}
+  \begin{tabular}{clccccccccc}
+    \toprule
+    $k$ & \textbf{Modelo} & $N_{\text{term}}$ & $|V|$ & $T$ & $B$ & $|E|$ \textbf{(real)} & $e_k$ \textbf{(rec.)} & $e_k$ \textbf{(it./car.)} & $B_k = 16\cdot 2^k - 1$ & \textbf{Conf.} \\
+    \midrule
+    $0$ & \texttt{Nterm016} & $16$ & $32$ & $16$ & $15$ & $31$ & $31$ & $31$ & $15$ & OK \\
+    $1$ & \texttt{Nterm032} & $32$ & $64$ & $32$ & $31$ & $63$ & $63$ & $63$ & $31$ & OK \\
+    $2$ & \texttt{Nterm064} & $64$ & $128$ & $64$ & $63$ & $127$ & $127$ & $127$ & $63$ & OK \\
+    $3$ & \texttt{Nterm128} & $128$ & $256$ & $128$ & $127$ & $255$ & $255$ & $255$ & $127$ & OK \\
+    $4$ & \texttt{Nterm256} & $256$ & $512$ & $256$ & $255$ & $511$ & $511$ & $511$ & $255$ & OK \\
+    $5$ & \texttt{Nterm512} & $512$ & $1024$ & $512$ & $511$ & $1023$ & $1023$ & $1023$ & $511$ & OK \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{tcolorbox}[colback=softblue, colframe=deepnavy, arc=2pt, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+\footnotesize
+\textbf{Interpretação Rigorosa das Recorrências:} Os seis arquivos VTK correspondem a instâncias parametrizadas por diferentes quantidades globais de terminais ($N_{\text{term}} = 16 \cdot 2^k$). Assim, as recorrências $e_k$ e $B_k$ descrevem exclusivamente \textbf{contagens globais} entre modelos de escalas sucessivas, e \textbf{não comprovam} que os mesmos segmentos individuais persistam geometricamente de um arquivo ao seguinte, tampouco representam uma lei fisiológica de crescimento hierárquico por níveis da árvore arterial.
+\end{tcolorbox}

@@ -1,0 +1,142 @@
+% !TEX root = ../template_artigo_portugues.tex
+
+% ==============================================================================
+% SEÇÃO 6: RELAÇÕES, REPRESENTAÇÕES E PROPRIEDADES (MÓDULO D)
+% ==============================================================================
+\section{Relações, Representações e Propriedades (Módulo D)}
+
+\subsection{Relação Pai--Filho e Representações (D1 e D2)}
+
+Sobre o conjunto de \textbf{pontos} $V = \{0, 1, \dots, |V|-1\}$ de cada modelo, define-se explicitamente a relação binária pai--filho $\mathcal{R} \subseteq V \times V$ (\arq{src/modulo_d/d1_d4_relacoes.py}):
+\begin{equation}
+  \mathcal{R} = \{(u, v) \in V \times V : \text{existe um segmento orientado de } u \text{ para } v\}.
+  \label{eq:relacao_R}
+\end{equation}
+Ressalta-se que $\mathcal{R}$, bem como seu fecho transitivo $\mathcal{R}^+$ e a ordem parcial $\preceq$, são relações definidas entre \textbf{pontos (vértices)} do modelo, e não entre segmentos. Para \texttt{Nterm016} ($|V|=32$), a relação possui exatamente $|\mathcal{R}| = 31$ pares ordenados (exportados para os seis modelos em \arq{resultados/d1_relacoes_pai_filho.csv}):
+\begin{align*}
+  \mathcal{R}_{\text{Nterm016}} = \{&(0,6), (2,22), (2,26), (4,10), (4,28), (6,12), (6,18), (8,20), (8,30), (10,2), (10,11),\\
+  &(12,7), (12,24), (14,4), (14,15), (16,8), (16,17), (18,14), (18,19), (20,5), (20,21),\\
+  &(22,3), (22,23), (24,13), (24,25), (26,1), (26,27), (28,16), (28,29), (30,9), (30,31)\}.
+\end{align*}
+A partir desses pares, determinam-se exatamente o domínio e a imagem em \texttt{Nterm016}:
+\begin{itemize}[leftmargin=*, itemsep=1pt, topsep=2pt]
+  \item $\dom(\mathcal{R}) = \{0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30\}$, com $|\dom(\mathcal{R})| = 16$ (ponto de entrada $0$ somado às $15$ bifurcações; os $16$ terminais, todos de índices ímpares $\{1,3,\dots,31\}$, não têm saídas e ficam fora do domínio);
+  \item $\im(\mathcal{R}) = \{1, 2, 3, \dots, 31\} = V \setminus \{0\}$, com $|\im(\mathcal{R})| = 31$ (todos os pontos exceto a entrada $0$ recebem uma conexão proximal).
+\end{itemize}
+
+Na etapa \textbf{D2}, construiu-se a lista ordenada de pares para os seis modelos e a matriz booleana de adjacência $A = [a_{uv}]_{32 \times 32}$ ($a_{uv} = 1$ se $(u,v) \in \mathcal{R}$ e $0$ caso contrário) especificamente para \texttt{Nterm016} (\arq{resultados/d2_matriz_adjacencia_Nterm016.csv}), exibida integralmente na Tabela~\ref{tab:matriz_d2}. Observa-se uma matriz altamente esparsa: apenas $31$ entradas iguais a $1$ dentre $32^2 = 1\,024$ posições (densidade de $3{,}03\%$). Por essa razão, modelos maiores empregam apenas listas de pares, evitando matrizes densas de custo $O(|V|^2)$ (que atingiriam $1\,048\,576$ entradas para apenas $1\,023$ conexões em \texttt{Nterm512}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Matriz booleana $A = [a_{uv}]$ ($32 \times 32$) da relação pai--filho $\mathcal{R}$ em \texttt{Nterm016} (exatamente $31$ entradas iguais a $1$, destacadas em vermelho).}
+  \label{tab:matriz_d2}
+  \tiny
+  \setlength{\tabcolsep}{1.7pt}
+  \renewcommand{\arraystretch}{0.88}
+  \begin{tabular}{r|*{32}{c}}
+    \toprule
+    \textbf{$u\backslash v$} & \textbf{0} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} & \textbf{9} & \textbf{10} & \textbf{11} & \textbf{12} & \textbf{13} & \textbf{14} & \textbf{15} & \textbf{16} & \textbf{17} & \textbf{18} & \textbf{19} & \textbf{20} & \textbf{21} & \textbf{22} & \textbf{23} & \textbf{24} & \textbf{25} & \textbf{26} & \textbf{27} & \textbf{28} & \textbf{29} & \textbf{30} & \textbf{31} \\
+    \midrule
+    \textbf{0}  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{1}  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{2}  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{3}  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{4}  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell \\
+    \textbf{5}  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{6}  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{7}  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{8}  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell \\
+    \textbf{9}  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{10} & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{11} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{12} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{13} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{14} & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{15} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{16} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{17} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{18} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{19} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{20} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{21} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{22} & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{23} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{24} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{25} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{26} & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{27} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{28} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell \\
+    \textbf{29} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \textbf{30} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \onecell  \\
+    \textbf{31} & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell & \zerocell \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Propriedades de \texorpdfstring{$\mathcal{R}$}{R}, Relação Inversa \texorpdfstring{$\mathcal{R}^{-1}$}{R\textasciicircum(-1)} e Função Pai (D3 e D4)}
+
+Na etapa \textbf{D3}, analisaram-se nos seis modelos (\arq{resultados/d3_propriedades_relacoes.csv}) as propriedades da relação pai--filho $\mathcal{R}$ e de sua relação inversa $\mathcal{R}^{-1} = \{(v, u) \in V \times V : (u, v) \in \mathcal{R}\}$ (que associa cada ponto filho ao seu pai proximal). Em todos os seis arquivos, tanto $\mathcal{R}$ quanto $\mathcal{R}^{-1}$ são \textbf{não reflexivas}, \textbf{não simétricas}, \textbf{antissimétricas} e \textbf{não transitivas}. A Tabela~\ref{tab:propriedades_d} sintetiza as propriedades das relações estudadas em \texttt{Nterm016} com justificativas e contraexemplos concretos extraídos pelo programa.
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{Propriedades matemáticas das relações $\mathcal{R}$, $\mathcal{R}^{-1}$, $\mathcal{R}^+$ e $\preceq$ verificadas em \texttt{Nterm016}.}
+  \label{tab:propriedades_d}
+  \begin{tabularx}{\textwidth}{lcccc>{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Relação} & \textbf{Refl.} & \textbf{Sim.} & \textbf{Antissim.} & \textbf{Trans.} & \textbf{Justificativa / Contraexemplo verificado em \texttt{Nterm016}} \\
+    \midrule
+    $\mathcal{R}$ (pai--filho) & Não & Não & Sim & Não &
+      Refl.: $(0,0) \notin \mathcal{R}$ (sem autolaços). Sim.: $(0,6)\in\mathcal{R}$, mas $(6,0)\notin\mathcal{R}$. Antissim.: não há $(u,v)$ e $(v,u)$ com $u \ne v$. Trans.: $(0,6), (6,12)\in\mathcal{R}$, mas $(0,12)\notin\mathcal{R}$. \\
+    \addlinespace[2pt]
+    $\mathcal{R}^{-1}$ (filho--pai) & Não & Não & Sim & Não &
+      Refl.: $(0,0) \notin \mathcal{R}^{-1}$. Sim.: $(1,26)\in\mathcal{R}^{-1}$, mas $(26,1)\notin\mathcal{R}^{-1}$. Antissim.: preservada na inversa. Trans.: $(1,26), (26,2)\in\mathcal{R}^{-1}$, mas $(1,2)\notin\mathcal{R}^{-1}$. \\
+    \addlinespace[2pt]
+    $\mathcal{R}^+$ (fecho trans.) & Não & Não & Sim & Sim &
+      Irreflexiva ($\forall v, (v,v)\notin\mathcal{R}^+$, acíclica); não simétrica ($(0,1)\in\mathcal{R}^+, (1,0)\notin\mathcal{R}^+$); antissimétrica e transitiva (ordem estrita). \\
+    \addlinespace[2pt]
+    $\preceq = \mathcal{R}^+ \cup \Delta_V$ & Sim & Não & Sim & Sim &
+      \textbf{Ordem parcial} (reflexiva pela diagonal $\Delta_V$, antissimétrica e transitiva); não é ordem total (ex.: $12$ e $18$ são incomparáveis). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{D4 --- Função associada $p : V \setminus \{0\} \to V$.} Para que a correspondência $p$ que associa cada ponto não inicial $v \in V \setminus \{0\}$ ao seu pai seja uma \textbf{função}, cada $v \in V \setminus \{0\}$ precisa possuir (i) \emph{ao menos um} pai (existência) e (ii) \emph{no máximo um} pai (unicidade), isto é, $g_{\text{in}}(v) = 1$. A função \arq{verificar_funcao_pai} (\arq{resultados/d4_funcao_pai.csv}) verificou nos seis arquivos que $g_{\text{in}}(0) = 0$ (entrada sem pai), que o conjunto de pontos sem pai em $V \setminus \{0\}$ é vazio e que não existe ponto com múltiplos pais. Logo, $p : V \setminus \{0\} \to V$ \textbf{é uma função bem definida} em toda a coleção (por exemplo, em \texttt{Nterm016}: $p(6)=0$, $p(12)=6$, $p(18)=6$, $p(24)=12$, $p(7)=12$ e $p(1)=26$). Além disso, o gráfico da função $p$ coincide exatamente com a relação inversa $\mathcal{R}^{-1}$.
+
+\subsection{Fecho Transitivo \texorpdfstring{$\mathcal{R}^+$}{R+} e Ordem Parcial \texorpdfstring{$\preceq$}{<=} (D5)}
+
+Em \arq{src/modulo_d/d5_d6_fechos_ordem.py}, o fecho transitivo $\mathcal{R}^+$ de \texttt{Nterm016} é construído iterativamente sem estruturas de árvores de ED I: inicia-se com $F = \mathcal{R}$ e, a cada iteração, acrescentam-se todos os pares $(u, w)$ tais que $(u, v) \in F$ e $(v, w) \in F$, encerrando quando nenhum novo par é descoberto (ponto fixo).
+
+Em \texttt{Nterm016}, a relação inicial possui $|\mathcal{R}| = 31$ pares diretos; após a convergência, o fecho transitivo atinge $|\mathcal{R}^+| = 179$ pares (\arq{resultados/d5_fecho_transitivo_Nterm016.csv}), sendo $31$ de ancestralidade direta e $148$ de ancestralidade estritamente indireta ($\mathcal{R}^+ \setminus \mathcal{R}$). Como exemplo verificado nos dados, a cadeia proximal--distal
+\[
+  (0, 6) \in \mathcal{R}, \quad (6, 12) \in \mathcal{R}, \quad (12, 24) \in \mathcal{R}, \quad (24, 25) \in \mathcal{R}
+\]
+gera por composições sucessivas os pares indiretos $(0, 12), (0, 24), (0, 25), (6, 24), (6, 25)$ e $(12, 25) \in \mathcal{R}^+ \setminus \mathcal{R}$, confirmando que $0$ é ancestral estrito de todos os outros $31$ pontos da árvore. Verifica-se ainda que $(v, v) \notin \mathcal{R}^+$ para todo $v \in V$ (irreflexividade), comprovando ausência de ciclos direcionados.
+
+Unindo $\mathcal{R}^+$ à diagonal $\Delta_V = \{(v, v) : v \in V\}$, constrói-se a relação de ancestralidade reflexiva:
+\begin{equation}
+  \preceq \;=\; \mathcal{R}^+ \cup \{(v, v) : v \in V\},
+\end{equation}
+com $|\preceq| = 179 + 32 = 211$ pares (\arq{resultados/d5_ordem_parcial_Nterm016.csv}), onde $u \preceq v$ significa ``$u$ é ancestral de $v$ ou $u = v$''. Essa relação é uma \textbf{ordem parcial} sobre $V$ porque é: (i) \emph{reflexiva} pela inclusão explícita de $\Delta_V$; (ii) \emph{antissimétrica}, pois a irreflexividade e a transitividade de $\mathcal{R}^+$ impedem a coexistência de $u \preceq v$ e $v \preceq u$ para $u \ne v$; e (iii) \emph{transitiva}, herdando a transitividade de $\mathcal{R}^+$ preservada pela diagonal.
+
+Contudo, $\preceq$ \textbf{não é uma ordem total}, pois existem pontos em subárvores distintas sem relação de ancestralidade entre si. Por exemplo, a bifurcação $6$ gera dois filhos distintos, $12$ e $18$: nem $12 \preceq 18$ nem $18 \preceq 12$, tornando $(12, 18)$ um par \textbf{incomparável} (o mesmo ocorre com os terminais $(1, 3)$, $(1, 5)$ etc.). Ao todo, identificaram-se $317$ pares não ordenados de pontos distintos incomparáveis em \texttt{Nterm016} (\arq{resultados/d5_pares_incomparaveis_Nterm016.csv}), satisfazendo a verificação combinatória exata:
+\[
+  |\text{pares comparáveis distintos}| + |\text{pares incomparáveis}| = |\mathcal{R}^+| + 317 = 179 + 317 = 496 = \binom{32}{2}.
+\]
+
+\subsection{Relação de Equivalência Modular (D6)}
+\label{sec:d6}
+
+Retomando o conjunto de identificadores de segmentos $S = \{0, 1, \dots, 254\}$ de \texttt{Nterm128} do Módulo B, define-se a relação $\sim$ sobre $S$ por $i \sim j \iff i \equiv j \pmod{7} \iff 7 \mid (i - j)$.
+
+\paragraph{Demonstração formal de que $\sim$ é relação de equivalência.} Para quaisquer $i, j, l \in S$:
+\begin{enumerate}[leftmargin=*, itemsep=1pt, topsep=2pt]
+  \item \emph{Reflexividade:} $i - i = 0 = 7 \cdot 0$, logo $7 \mid (i - i)$, isto é, $i \sim i$;
+  \item \emph{Simetria:} se $i \sim j$, então existe $k \in \mathbb{Z}$ tal que $i - j = 7k$; multiplicando por $-1$, tem-se $j - i = 7(-k)$ com $-k \in \mathbb{Z}$, logo $j \sim i$;
+  \item \emph{Transitividade:} se $i \sim j$ e $j \sim l$, existem $k_1, k_2 \in \mathbb{Z}$ com $i - j = 7k_1$ e $j - l = 7k_2$; somando as igualdades, $i - l = (i - j) + (j - l) = 7(k_1 + k_2)$, logo $i \sim l$.
+\end{enumerate}
+
+Pelo Teorema Fundamental das Relações de Equivalência, as classes de equivalência $[r]_\sim = \{j \in S : r \sim j\}$ para $r \in \{0, \dots, 6\}$ formam uma partição de $S$. A função \arq{analisar_equivalencia_modular} (\arq{resultados/d6_classes_equivalencia_Nterm128.csv} e \arq{resultados/d6_relacao_equivalencia_Nterm128.csv}) confirmou reflexividade, simetria, transitividade e igualdade exata entre $[r]_\sim$ e as classes $C_0, \dots, C_6$ do Módulo B0 ($|C_0|=|C_1|=|C_2|=37$; $|C_3|=|C_4|=|C_5|=|C_6|=36$). Como a relação completa é a união disjunta dos produtos cartesianos $C_j \times C_j$, sua cardinalidade exata é:
+\begin{equation}
+  |\sim| = \sum_{j=0}^{6} |C_j|^2 = 3 \cdot 37^2 + 4 \cdot 36^2 = 3 \cdot 1\,369 + 4 \cdot 1\,296 = 4\,107 + 5\,184 = 9\,291 \text{ pares ordenados.}
+\end{equation}

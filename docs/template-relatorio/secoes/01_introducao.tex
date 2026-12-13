@@ -1,0 +1,19 @@
+% !TEX root = ../template_artigo_portugues.tex
+
+% ==============================================================================
+% SEÇÃO 1: INTRODUÇÃO E OBJETIVO
+% ==============================================================================
+\section{Introdução e Objetivo}
+
+A análise de estruturas vasculares pode ser realizada por meio de modelos computacionais que descrevem suas características geométricas e sua conectividade topológica. Nesse contexto, arquivos no formato \emph{Visualization Toolkit} (VTK) armazenam coordenadas tridimensionais de pontos, conexões orientadas entre pares de pontos (segmentos vasculares) e atributos escalares associados a cada segmento, como o raio, permitindo sua representação formal e análise como estruturas matemáticas discretas.
+
+Este relatório apresenta o \textbf{CCO Explorer}, um programa desenvolvido no contexto da disciplina \textbf{BCC102 --- Matemática Discreta II} (período 2026.2) do Departamento de Computação da UFOP \cite{enunciado2026}. O objetivo central do trabalho é ler seis modelos tridimensionais reais de árvores vasculares previamente gerados pelo método \emph{Constrained Constructive Optimization} (CCO) \cite{dados2026}, construir representações matemáticas confiáveis de seus elementos e produzir análises verificáveis e reprodutíveis apoiadas exclusivamente em estruturas elementares de programação (vetores, conjuntos, dicionários, matrizes, laços e funções), sem exigir a implementação do algoritmo CCO, de simulação hemodinâmica ou de tipos abstratos de árvores binárias de Estruturas de Dados I.
+
+As principais contribuições deste trabalho são:
+\begin{itemize}[leftmargin=*, itemsep=1.5pt, topsep=3pt]
+  \item Extração, modelagem geométrica tridimensional e validação estrutural completa dos seis modelos VTK fornecidos, confirmando a correspondência exata com os valores de referência e mantendo rigorosamente as unidades originais dos arquivos (\textbf{Módulo A});
+  \item Construção de consultas determinísticas e reprodutíveis por aritmética modular módulo $7$, validação de partição, verificação do Princípio da Casa dos Pombos e resolução da \textbf{Trilha 1} pelo Algoritmo de Euclides e Teorema Chinês do Resto (\textbf{Módulo B});
+  \item Derivação e verificação de identidades estruturais, contagens por combinação simples e princípio multiplicativo, Princípio da Inclusão--Exclusão sobre atributos geométricos 3D e resolução de relações de recorrência por iteração e equação característica (\textbf{Módulo C});
+  \item Formalização da relação pai--filho $\mathcal{R} \subseteq V \times V$, representação matricial booleana para \texttt{Nterm016}, análise de propriedades com contraexemplos reais, verificação da função pai $p$, construção iterativa do fecho transitivo $\mathcal{R}^+$ e da ordem parcial $\preceq$, e prova da relação de equivalência modular (\textbf{Módulo D});
+  \item Integração reprodutível via linha de comando e interface interativa opcional em Streamlit/Plotly, exportação de $22$ arquivos CSV em \arq{resultados/} e verificação integral por $104$ testes automatizados cobrindo T1--T7 (\textbf{Módulo E}).
+\end{itemize}

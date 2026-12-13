@@ -1,0 +1,73 @@
+% !TEX root = ../template_artigo_portugues.tex
+
+% ==============================================================================
+% SEÇÃO 7: INTEGRAÇÃO, RESULTADOS COMPARATIVOS, TESTES E LIMITAÇÕES (MÓDULO E)
+% ==============================================================================
+\section{Integração, Resultados Comparativos, Testes e Limitações (Módulo E)}
+
+\subsection{Arquitetura do Software, Reprodutibilidade e Exemplo de Resumo}
+
+O sistema CCO Explorer foi estruturado de forma modular em Python 3 sem dependências de caminhos absolutos, aceitando parâmetros relativos como \texttt{-{-}entrada}, \texttt{-{-}modelo}, \texttt{-{-}trilha} e \texttt{-{-}saida}:
+\begin{itemize}[leftmargin=*, itemsep=1pt, topsep=2pt]
+  \item \arq{src/modulo_a/}, \arq{src/modulo_b/}, \arq{src/modulo_c/} e \arq{src/modulo_d/}: núcleos matemáticos puros utilizando apenas estruturas elementares da biblioteca padrão do Python, acompanhados de rotinas executáveis por linha de comando e exportação de $22$ arquivos CSV em \arq{resultados/};
+  \item \arq{app.py} e \arq{src/interface/}: ampliação facultativa em Streamlit e Plotly oferecendo visualização interativa 3D, filtros por classe modular/ancestralidade e o painel integrado do Módulo E;
+  \item \arq{tests/}: suíte automatizada em \texttt{pytest} cobrindo os cinco módulos.
+\end{itemize}
+
+Os comandos principais de execução reproduzível a partir da raiz do repositório são:
+\begin{lstlisting}
+python src/modulo_a/modulo_a_vtk.py --entrada data/dados_modelos3D --modelo tree3D_Nterm016.vtk --saida resultados
+python src/modulo_b/modulo_b_numeros.py --entrada data/dados_modelos3D --modelo tree3D_Nterm128.vtk \
+  --trilha crt --saida resultados
+python -m src.modulo_c.modulo_c_contagem
+python -m src.modulo_d.modulo_d_relacoes
+python -m pytest tests -v
+\end{lstlisting}
+
+A seguir apresenta-se o \textbf{Resumo Matemático CCO Explorer} consolidado para \texttt{tree3D\_Nterm016.vtk}, seguindo o padrão da Seção 8.2 do enunciado \cite{enunciado2026} com todos os campos efetivamente calculados pelo programa:
+\begin{lstlisting}
+CCO EXPLORER -- RESUMO MATEMATICO
+Arquivo:                   tree3D_Nterm016.vtk
+Pontos (|V|):              32
+Segmentos (|E|):           31
+Terminais (T):             16
+Bifurcacoes (B):           15
+Ponto de entrada:          0 (confirmado ID 0: True; graus inesperados: 0)
+Matriz da relacao:         32 x 32 (31 entradas iguais a 1; densidade = 3.03%)
+Comprimentos 3D:           min=0.001239, max=0.025745, media=0.012246, mediana=0.011940 (unid. VTK)
+Raios por segmento:        min=0.226124, max=0.687011, media=0.369303, mediana=0.303744 (unid. VTK)
+Relacao pai-filho (R):     31 pares | |R+| = 179 (148 indiretos) | |<=| = 211 | 317 incomparaveis
+Recorrencia entre modelos: e_k = 2*e_{k-1} + 1 (e_0=31) => e_k = 32*2^k - 1 | B_k = 16*2^k - 1
+Consulta modular (mod 7):  C_0..C_2=5, C_3..C_6=4 (soma=31, PCP>=5); B1 TCR: i = 17 (mod 20)
+Validacao:                 OK (A3 consistente; coincide exatamente com a Tabela 1 de referencia)
+\end{lstlisting}
+
+\subsection{Validação pelos Testes Mínimos de Aceitação (T1--T7)}
+
+A execução completa da suíte de testes (\texttt{python -m pytest tests -v}) resultou em \textbf{104 testes aprovados em 104 executados} ($100\%$ de sucesso, sem falhas ou alertas). A Tabela~\ref{tab:testes} mapeia cada teste mínimo de aceitação exigido na Seção 10.1 do enunciado \cite{enunciado2026} às evidências automatizadas do código.
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{Verificação dos testes mínimos de aceitação (T1--T7) na suíte automatizada \texttt{pytest}.}
+  \label{tab:testes}
+  \begin{tabularx}{\textwidth}{cl>{\raggedright\arraybackslash}Xc}
+    \toprule
+    \textbf{ID} & \textbf{Arquivo de Teste} & \textbf{Evidência Verificada nos Dados Reais} & \textbf{Status} \\
+    \midrule
+    \textbf{T1} & \texttt{tests/test\_modulo\_a.py} & Leitura e validação A3 dos seis VTK sem alterações manuais nos arquivos & Aprovado \\
+    \textbf{T2} & \texttt{tests/test\_modulo\_a.py} & Igualdade exata de $|V|$, $|E|$, $T$, $B$ e ponto de entrada $0$ com a Tabela~\ref{tab:referencia} & Aprovado \\
+    \textbf{T3} & \texttt{tests/test\_modulo\_d.py} & Matriz pai--filho de \texttt{Nterm016} com dimensões $32\times 32$ e exatamente $31$ entradas iguais a $1$ & Aprovado \\
+    \textbf{T4} & \texttt{tests/test\_modulo\_d.py} & Construção de $\mathcal{R}^+$ em \texttt{Nterm016} gerando $148$ pares indiretos válidos (ex.: $(0,12)$, $(0,25)$) & Aprovado \\
+    \textbf{T5} & \texttt{tests/test\_modulo\_c.py} & Fechamento exato da inclusão--exclusão em \texttt{Nterm128}: $|A\cup B| = 128+128-42 = 214$ & Aprovado \\
+    \textbf{T6} & \texttt{tests/test\_modulo\_c.py} & Reprodução exata dos seis modelos pelas recorrências $e_k = 32\cdot 2^k - 1$ e $B_k = 16\cdot 2^k - 1$ & Aprovado \\
+    \textbf{T7} & \texttt{test\_modulo\_b0.py, b1.py} & Soma mod 7 igual a $255$, PCP $=37$, e Trilha 1 ($i\equiv 17 \bmod 20$) coincidindo em \texttt{Nterm128} ($12$) e \texttt{Nterm512} ($51$) & Aprovado \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Análise Comparativa entre os Modelos e Limitações}
+
+A comparação conjunta dos seis modelos na Tabela~\ref{tab:consolidada_a} evidencia dois comportamentos morfométricos consistentes à medida que $N_{\text{term}}$ cresce de $16$ para $512$: (i) o comprimento médio 3D $\bar{\ell}$ reduz-se monotonicamente de $0{,}0122457$ para $0{,}0030967$ (queda de $74{,}7\%$), refletindo a subdivisão cada vez mais fina do mesmo volume espacial por mais ramos; e (ii) enquanto o raio mínimo $r_{\min}$ cai de $0{,}2261241$ para $0{,}0955688$ e o raio médio $\bar{r}$ cai de $0{,}3693030$ para $0{,}2415209$, o raio máximo $r_{\max}$ (segmento proximal de entrada) cresce de $0{,}6870107$ para $1{,}2665547$ para acomodar o aumento da vazão agregada pelos terminais adicionais.
+
+Como limitações do escopo atual, destacam-se: (i) os modelos são analisados a partir de arquivos pré-gerados, sem executar o algoritmo construtivo CCO nem simulações hemodinâmicas de pressão/fluxo; (ii) a ausência de unidades físicas no cabeçalho VTK restringe interpretações dimensionais absolutas; e (iii) representações densas ($O(|V|^2)$) e o fecho transitivo por composição iterativa sobre conjuntos têm custo crescente para redes muito grandes, motivo pelo qual são aplicados de forma integral apenas a \texttt{Nterm016}, conforme especificado no enunciado.

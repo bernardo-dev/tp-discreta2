@@ -1,0 +1,98 @@
+% !TEX program = pdflatex
+% !TEX encoding = UTF-8 Unicode
+
+\documentclass[10pt, a4paper]{article}
+
+% --- PACOTES PRINCIPAIS ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[brazilian]{babel}
+\usepackage{geometry}
+\geometry{a4paper, top=1.9cm, bottom=1.9cm, left=1.8cm, right=1.8cm}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{fontawesome5}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage[colorlinks=true, linkcolor=ufopred, citecolor=deepnavy, urlcolor=ufopred]{hyperref}
+
+% --- CORES INSTITUCIONAIS UFOP ---
+\definecolor{ufopred}{RGB}{140, 29, 36}
+\definecolor{deepnavy}{RGB}{20, 35, 60}
+\definecolor{lightgray}{RGB}{245, 247, 250}
+\definecolor{darkslate}{RGB}{30, 40, 50}
+\definecolor{mutedgray}{RGB}{165, 175, 185}
+\definecolor{softred}{RGB}{252, 238, 239}
+\definecolor{softblue}{RGB}{236, 242, 249}
+
+% --- CONFIGURAÇÃO DE CABEÇALHO E RODAPÉ ---
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{13pt}
+\lhead{\textcolor{darkslate}{\footnotesize CCO Explorer --- BCC102 (Matemática Discreta II)}}
+\rhead{\textcolor{darkslate}{\footnotesize \textbf{Plataforma CCO/UFOP} --- Artigo Científico}}
+\cfoot{\small\thepage}
+
+\tcbuselibrary{skins, breakable}
+
+% --- CONFIGURAÇÃO DE LISTINGS ---
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{lightgray},
+  frame=single,
+  rulecolor=\color{deepnavy!35},
+  breaklines=true,
+  columns=flexible,
+  keepspaces=true,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=5pt,
+  belowskip=5pt,
+  literate={á}{{\'a}}1 {à}{{\`a}}1 {ã}{{\~a}}1 {â}{{\^a}}1
+           {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1
+           {õ}{{\~o}}1 {ô}{{\^o}}1 {ú}{{\'u}}1 {ç}{{\c{c}}}1
+           {Á}{{\'A}}1 {Ã}{{\~A}}1 {É}{{\'E}}1 {Í}{{\'I}}1
+           {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ç}{{\c{C}}}1 {—}{{---}}1 {–}{{--}}1
+}
+
+\captionsetup{font=small, labelfont=bf, skip=5pt}
+\newcommand{\onecell}{\textcolor{ufopred}{\textbf{1}}}
+\newcommand{\zerocell}{\textcolor{mutedgray}{0}}
+\newcommand{\arq}[1]{{\small\path{#1}}}
+\DeclareMathOperator{\mdc}{mdc}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\im}{im}
+
+\begin{document}
+
+% --- ELEMENTOS PRÉ-TEXTUAIS ---
+\input{secoes/00_capa}
+\input{secoes/00_resumo}
+
+% --- SEÇÕES DO ARTIGO ---
+\input{secoes/01_introducao}
+\input{secoes/02_trabalhos_relacionados}
+\input{secoes/03_dados_modelagem_modulo_a}
+\input{secoes/04_teoria_dos_numeros_modulo_b}
+\input{secoes/05_combinatoria_recorrencias_modulo_c}
+\input{secoes/06_relacoes_modulo_d}
+\input{secoes/07_integracao_testes_modulo_e}
+\input{secoes/08_discussao_questoes}
+\input{secoes/09_conclusao}
+
+% --- ELEMENTOS PÓS-TEXTUAIS ---
+\input{secoes/contribuicoes_agradecimentos}
+\input{secoes/referencias}
+
+\end{document}
